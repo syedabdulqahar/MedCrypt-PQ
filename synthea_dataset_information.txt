@@ -1,0 +1,184 @@
+SYNTHEA HEALTHCARE DATASET
+Dataset Information Filehfhghgfhgfhgfhgfhgfhgfhg
+========================================
+
+1. DATASET IDENTITY
+-------------------
+Dataset name:
+george-essam-ai/synthea-healthcare-dataset
+
+Hugging Face URL:
+https://huggingface.co/datasets/george-essam-ai/synthea-healthcare-dataset
+
+Dataset owner/uploader:
+george-essam-ai
+
+Dataset source/type:
+Synthea-based synthetic healthcare data.
+
+Important:
+This dataset is synthetic. It is intended to represent healthcare records without using real patients' medical records. Do not describe its records as real patient data.
+
+2. VERIFIED DATASET DETAILS
+---------------------------
+Platform: Hugging Face
+Format shown by Hugging Face: Parquet
+Modality: Text / tabular data
+Task tag: Tabular Classification
+License displayed: Apache-2.0
+Dataset viewer split: train
+Rows shown by dataset viewer: approximately 5.24 million
+
+The Hugging Face page currently displays a single train split with approximately
+5.24M rows. This is the row count shown by the viewer, not a guarantee that
+every row is a separate patient. Rows may represent individual clinical events
+or records associated with patients.
+
+3. FIELDS VISIBLE IN THE DATASET VIEWER
+---------------------------------------
+The currently visible preview includes these columns:
+
+START
+    Start date/time associated with the record.
+
+STOP
+    End date/time, where applicable. Some values may be empty.
+
+PATIENT
+    Patient identifier.
+
+ENCOUNTER
+    Encounter/visit identifier, where applicable.
+
+CODE
+    Medical or clinical code.
+
+DESCRIPTION
+    Human-readable description of the coded item.
+
+SYSTEM
+    Coding system identifier.
+
+TYPE
+    Record type/category information.
+
+CATEGORY
+    Clinical category information.
+
+REACTION1
+    First allergy reaction field, where applicable.
+
+DESCRIPTION1
+    Description associated with the first reaction.
+
+SEVERITY1
+    Severity associated with the first reaction.
+
+REACTION2
+    Second allergy reaction field, where applicable.
+
+DESCRIPTION2
+    Description associated with the second reaction.
+
+SEVERITY2
+    Severity associated with the second reaction.
+
+Note:
+The fields above are those visible in the Hugging Face dataset preview.
+Inspect the downloaded Parquet file/schema before assuming that these are
+the only columns or that every file/table has the same schema.
+
+4. EXAMPLES VISIBLE IN THE PREVIEW
+----------------------------------
+The preview contains allergy-related descriptions such as:
+- Allergy to bee venom
+- Allergy to grass pollen
+- Allergy to tree pollen
+- Allergy to fish
+- Allergy to nut
+- Allergy to mould
+- Dander (animal) allergy
+- Shellfish allergy
+- Latex allergy
+- House dust mite allergy
+- Allergy to dairy product
+- Allergy to eggs
+- Allergy to wheat
+
+These are examples visible in the preview, not a complete list of all
+conditions or records in the dataset.
+
+5. LICENSE AND RESPONSIBLE USE
+------------------------------
+The Hugging Face page displays the Apache-2.0 license.
+
+Before redistributing the dataset or derived files, read the dataset card
+and license terms on the source page. Keep the source attribution in the
+project documentation.
+
+Although the dataset is synthetic, treat exported files carefully and do not
+claim that they contain real patient information.
+
+6. RELEVANCE TO THE CRYPTOGRAPHY PROJECT
+----------------------------------------
+Project title:
+Post-Quantum Cryptography for Medical Report Security:
+A Simulated Comparison of ML-KEM vs Traditional RSA/AES Encryption.
+
+The dataset can provide representative healthcare records for testing
+file encryption and decryption.
+
+The dataset is not being used to train an AI model. The purpose is to provide
+input data for a controlled cryptographic performance experiment.
+
+Proposed workflow:
+1. Download the required Parquet data from Hugging Face.
+2. Inspect its columns and data types.
+3. Select a controlled subset of records.
+4. Convert selected records into readable text files, if needed.
+5. Create test files of different sizes.
+6. Encrypt the same input files using the traditional and post-quantum
+   hybrid approaches.
+7. Decrypt the outputs and verify that the recovered files match the originals.
+8. Record encryption time, decryption time, key-related sizes, and ciphertext
+   sizes for comparison.
+
+7. IMPORTANT CRYPTOGRAPHIC DESIGN NOTE
+--------------------------------------
+AES is used for encrypting the actual medical-report file.
+
+RSA and ML-KEM are key-establishment/key-wrapping approaches in this project.
+They should not be treated as direct replacements for AES when encrypting
+large files.
+
+A fair comparison should use clearly defined hybrid designs, for example:
+- Traditional: RSA-OAEP protects a randomly generated AES key; AES-GCM
+  encrypts the report.
+- Post-quantum: ML-KEM establishes a shared secret; a key-derivation step
+  derives an AES key; AES-GCM encrypts the report.
+
+Use the same report files and comparable test conditions for both approaches.
+Record the exact algorithms, parameters, library versions, and hardware used.
+
+8. DATASET LIMITATIONS FOR THIS PROJECT
+---------------------------------------
+- The Hugging Face page identifies the format as Parquet, not as ready-made
+  PDF medical reports.
+- The visible preview is structured/tabular data.
+- A conversion step may be needed to create readable TXT test documents.
+- Do not assume the dataset's displayed row count equals the number of patients.
+- Do not claim the dataset contains PDF files unless the repository files
+  confirm that.
+- Dataset suitability for benchmarking depends on the actual downloaded
+  file sizes and schemas.
+
+9. SOURCE
+---------
+Hugging Face dataset page:
+https://huggingface.co/datasets/george-essam-ai/synthea-healthcare-dataset
+
+Information in this file was prepared from the dataset page and its visible
+dataset viewer on 1 December 2026. Dataset contents and metadata can change;
+check the source page again before final submission.
+
+END OF DATASET INFORMATION
