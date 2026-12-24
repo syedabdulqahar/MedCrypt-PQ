@@ -1,0 +1,29 @@
+SYNTHETIC ELECTRONIC HEALTH RECORD (SYNTHEA)
+For Post-Quantum Cryptography Simulation Only — No Real PHI
+============================================================
+Patient ID:   d22592ac-552f-4ecd-a63d-7663d77ce9ba
+Name:         Mr. José Eduardo181 Gómez206
+Gender:       M | Birthdate: 1989-06-22
+Location:     Chicopee, Massachusetts 01013
+SSN (Synth):  999-76-6866
+
+CLINICAL ENCOUNTERS (5):
+  - [2007-08-16T12:56:08Z] wellness: General examination of patient (procedure) @ PCP12399
+  - [2014-08-28T12:56:08Z] wellness: General examination of patient (procedure) @ PCP12399
+  - [2019-09-13T12:56:08Z] emergency: Emergency room admission (procedure) @ HOLYOKE MEDICAL CENTER
+  - [2019-12-12T12:56:08Z] ambulatory: Encounter for 'check-up' @ HOLYOKE MEDICAL CENTER
+  - [2020-03-07T12:56:08Z] ambulatory: Encounter for symptom (procedure) @ HOLYOKE MEDICAL CENTER
+
+DIAGNOSED CONDITIONS (8):
+  - [2007-08-16] 162864005: Body mass index 30+ - obesity (finding)
+  - [2014-08-28] 15777000: Prediabetes
+  - [2019-09-13] 58150001: Fracture of clavicle
+  - [2020-03-07] 49727002: Cough (finding)
+  - [2020-03-07] 267102003: Sore throat symptom (finding)
+  - [2020-03-07] 84229001: Fatigue (finding)
+  - [2020-03-07] 840544004: Suspected COVID-19
+  - [2020-03-07] 840539006: COVID-19
+
+PRESCRIBED MEDICATIONS (2):
+  - [2019-09-13] Meperidine Hydrochloride 50 MG Oral Tablet (Reason: )
+  - [2019-09-13] Acetaminophen 325 MG Oral Tablet (Reason: )

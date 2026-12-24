@@ -3,278 +3,574 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cryptography Simulation — Old Lock (RSA + AES)</title>
+  <title>PQC Medical Security Lab — RSA+AES vs ML-KEM+AES</title>
   <style>
     :root {
-      --bg: #0b1020;
-      --panel: #131a2e;
-      --panel-2: #19233d;
-      --border: #273459;
-      --text: #e6ecff;
-      --muted: #93a3c8;
-      --accent: #4f8cff;
-      --accent-2: #22d3ee;
-      --ok: #22c55e;
+      --bg: #050711;
+      --panel: rgba(14, 19, 36, 0.82);
+      --panel-2: rgba(24, 33, 61, 0.78);
+      --border: rgba(148, 163, 184, 0.16);
+      --border-hi: rgba(99, 102, 241, 0.45);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #6366f1;
+      --accent-2: #14b8a6;
+      --cyan: #22d3ee;
+      --purple: #a855f7;
+      --ok: #10b981;
       --warn: #f59e0b;
-      --err: #ef4444;
+      --err: #f43f5e;
       --mono: "Cascadia Code", "Fira Code", Consolas, monospace;
     }
     * { box-sizing: border-box; }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #070b17; }
+    ::-webkit-scrollbar-thumb { background: #263254; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3b4c7a; }
+
     body {
       margin: 0;
       font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
-      background: radial-gradient(circle at top right, #162244 0%, var(--bg) 55%);
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(99, 102, 241, 0.18), transparent 38%),
+        radial-gradient(circle at 85% 12%, rgba(20, 184, 166, 0.15), transparent 36%),
+        radial-gradient(circle at 50% 90%, rgba(168, 85, 247, 0.12), transparent 45%),
+        radial-gradient(rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+      background-size: auto, auto, auto, 26px 26px;
       color: var(--text);
       line-height: 1.5;
+      min-height: 100vh;
     }
-    .container {
-      max-width: 1180px;
+
+    /* Topbar & Tabs */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(5, 7, 17, 0.86);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.35);
+    }
+    .topbar-inner {
+      max-width: 1240px;
       margin: 0 auto;
-      padding: 24px 20px 48px;
-    }
-    header {
+      padding: 13px 20px;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 12px;
-      margin-bottom: 22px;
-      padding-bottom: 16px;
-      border-bottom: 1px solid var(--border);
     }
-    h1 { margin: 0; font-size: 1.55rem; letter-spacing: -0.02em; }
-    .subtitle { color: var(--muted); font-size: 0.92rem; margin-top: 4px; }
-    .badges { display: flex; gap: 8px; flex-wrap: wrap; }
-    .badge {
-      font-size: 0.78rem;
-      padding: 4px 10px;
+    .brand h1 {
+      margin: 0;
+      font-size: 1.26rem;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      background: linear-gradient(90deg, #ffffff 0%, #c7d2fe 55%, #5eead4 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent-2);
+      box-shadow: 0 0 12px var(--accent-2), 0 0 24px rgba(20, 184, 166, 0.6);
+      flex-shrink: 0;
+    }
+    .brand .subtitle { color: var(--muted); font-size: 0.8rem; }
+
+    .tab-bar { display: flex; gap: 8px; flex-wrap: wrap; }
+    .tab-btn {
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 7px 14px;
       border-radius: 999px;
       border: 1px solid var(--border);
-      background: var(--panel);
-      color: var(--accent-2);
+      background: rgba(15, 23, 42, 0.7);
+      cursor: pointer;
+      transition: all 0.18s ease;
     }
-    .badge.soon { color: var(--muted); border-style: dashed; }
+    .tab-btn:hover { color: var(--text); border-color: var(--border-hi); transform: translateY(-1px); }
+    .tab-btn.active {
+      color: #ffffff;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      border-color: transparent;
+      box-shadow: 0 4px 16px rgba(99, 102, 241, 0.35);
+    }
 
-    .grid {
+    .container { max-width: 1240px; margin: 0 auto; padding: 22px 20px 56px; }
+    .tab-panel { display: none; animation: fadeIn 0.2s ease; }
+    .tab-panel.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* KPI Strip */
+    .kpi-strip {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 18px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 18px;
     }
-    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+    @media (max-width: 900px) { .kpi-strip { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 520px) { .kpi-strip { grid-template-columns: 1fr; } }
+    .kpi {
+      background: linear-gradient(160deg, rgba(24, 33, 61, 0.85), rgba(12, 17, 33, 0.9));
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 8px 24px rgba(0, 0, 0, 0.25);
+      transition: transform 0.16s ease, border-color 0.16s ease;
+    }
+    .kpi:hover { transform: translateY(-2px); border-color: var(--border-hi); }
+    .kpi .label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .kpi .val { font-size: 1.18rem; font-weight: 700; margin-top: 4px; font-family: var(--mono); color: #5eead4; }
+    .kpi .sub { font-size: 0.77rem; color: var(--muted); margin-top: 2px; }
+
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } }
 
     .card {
       background: var(--panel);
+      backdrop-filter: blur(14px);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 18px;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 16px 36px rgba(0, 0, 0, 0.36);
     }
     .card h2 {
-      margin: 0 0 12px;
+      margin: 0 0 14px;
       font-size: 1.05rem;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      color: #f8fafc;
     }
-    label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; }
+    label { display: block; font-size: 0.81rem; color: var(--muted); margin-bottom: 5px; }
     textarea, select {
       width: 100%;
-      background: var(--bg);
+      background: rgba(5, 8, 18, 0.85);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px 12px;
+      border-radius: 10px;
+      padding: 9px 12px;
       font-family: var(--mono);
-      font-size: 0.86rem;
+      font-size: 0.84rem;
+      transition: border-color 0.15s, box-shadow 0.15s;
     }
-    textarea { min-height: 165px; resize: vertical; }
+    textarea:focus, select:focus {
+      outline: none;
+      border-color: var(--accent-2);
+      box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.16);
+    }
+    textarea { min-height: 170px; resize: vertical; }
     select { font-family: inherit; }
+    select:disabled { opacity: 0.42; cursor: not-allowed; }
 
-    .row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
-    .col { flex: 1; min-width: 180px; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+    .col { flex: 1; min-width: 150px; }
 
-    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
-    button {
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+    button, .file-btn {
       border: 1px solid transparent;
-      border-radius: 8px;
-      padding: 9px 15px;
-      font-size: 0.9rem;
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 0.85rem;
       font-weight: 600;
       cursor: pointer;
-      transition: opacity 0.15s, transform 0.08s;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
-    button:active { transform: translateY(1px); }
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
-    .btn-primary { background: var(--accent); color: #fff; }
-    .btn-success { background: var(--ok); color: #052e16; }
-    .btn-warn { background: transparent; border-color: var(--warn); color: var(--warn); }
+    button:active:not(:disabled) { transform: translateY(1px); }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #4f46e5);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(99, 102, 241, 0.32);
+    }
+    .btn-primary:hover:not(:disabled) { filter: brightness(1.1); }
+    .btn-success {
+      background: linear-gradient(135deg, var(--ok), #059669);
+      color: #ecfdf5;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.28);
+    }
+    .btn-success:hover:not(:disabled) { filter: brightness(1.08); }
+    .btn-warn { background: rgba(245, 158, 11, 0.08); border-color: rgba(245, 158, 11, 0.65); color: #fbbf24; }
+    .btn-warn:hover:not(:disabled) { background: rgba(245, 158, 11, 0.16); }
     .btn-ghost { background: var(--panel-2); border-color: var(--border); color: var(--text); }
+    .btn-ghost:hover:not(:disabled) { border-color: var(--accent-2); color: #5eead4; }
+    .btn-sm { padding: 4px 10px; font-size: 0.75rem; border-radius: 8px; }
 
-    .metrics {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-top: 12px;
-    }
-    .metric {
-      background: var(--panel-2);
+    .pipeline { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .stage {
+      background: rgba(15, 23, 42, 0.75);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px;
-    }
-    .metric .k { font-size: 0.74rem; color: var(--muted); text-transform: uppercase; }
-    .metric .v { font-size: 1.05rem; font-weight: 700; margin-top: 2px; font-family: var(--mono); }
-
-    .steps {
-      margin: 12px 0 0;
-      padding-left: 18px;
-      font-size: 0.86rem;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.77rem;
       color: var(--muted);
+      text-align: center;
+      font-weight: 600;
+      transition: all 0.2s;
     }
-    .steps li { margin-bottom: 4px; }
+    .stage.active { border-color: var(--accent-2); color: #5eead4; background: rgba(20, 184, 166, 0.12); box-shadow: 0 0 12px rgba(20, 184, 166, 0.16); }
+    .stage.ok { border-color: var(--ok); color: #6ee7b7; background: rgba(16, 185, 129, 0.14); }
+    .stage.err { border-color: var(--err); color: #fda4af; background: rgba(244, 63, 94, 0.15); }
+
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .metric { background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px; }
+    .metric .k { font-size: 0.69rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .metric .v { font-size: 0.98rem; font-weight: 700; margin-top: 2px; font-family: var(--mono); color: #f8fafc; }
+
+    .envelope-wrap { margin-top: 10px; background: rgba(5, 8, 18, 0.85); border: 1px solid var(--border); border-radius: 10px; padding: 10px; }
+    .envelope-bar { display: flex; height: 26px; border-radius: 6px; overflow: hidden; gap: 2px; margin-top: 6px; }
+    .env-seg {
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.7rem; font-weight: 700; font-family: var(--mono);
+      color: #050711; white-space: nowrap; overflow: hidden; padding: 0 6px;
+    }
+    .env-hdr { background: #94a3b8; }
+    .env-kem { background: #2dd4bf; }
+    .env-rsa { background: #fbbf24; }
+    .env-nonce { background: #a855f7; color: #fff; }
+    .env-tag { background: #10b981; color: #ecfdf5; }
+    .env-data { background: #6366f1; color: #fff; }
+    .env-legend { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 7px; font-size: 0.74rem; color: var(--muted); }
+
+    .pill-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+    .info-pill {
+      font-size: 0.74rem; padding: 3px 10px; border-radius: 999px;
+      border: 1px solid var(--border); background: rgba(5, 8, 18, 0.8); color: var(--muted); font-family: var(--mono);
+    }
+    .info-pill.safe { border-color: rgba(16, 185, 129, 0.7); color: #6ee7b7; background: rgba(16, 185, 129, 0.1); }
+    .info-pill.vuln { border-color: rgba(244, 63, 94, 0.7); color: #fda4af; background: rgba(244, 63, 94, 0.1); }
+
+    .steps { margin: 8px 0 0; padding-left: 18px; font-size: 0.82rem; color: var(--muted); }
+    .steps li { margin-bottom: 3px; }
 
     .mono-box {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px;
-      font-family: var(--mono);
-      font-size: 0.8rem;
-      word-break: break-all;
-      max-height: 130px;
-      overflow-y: auto;
-      margin-top: 8px;
+      background: rgba(5, 8, 18, 0.88); border: 1px solid var(--border); border-radius: 10px;
+      padding: 9px 11px; font-family: var(--mono); font-size: 0.78rem;
+      word-break: break-all; max-height: 112px; overflow-y: auto; margin-top: 6px;
     }
 
-    .status {
-      margin-top: 12px;
-      padding: 10px 12px;
-      border-radius: 8px;
-      font-size: 0.88rem;
-      font-weight: 600;
-      display: none;
-    }
-    .status.ok { display: block; background: rgba(34, 197, 94, 0.14); border: 1px solid var(--ok); color: #86efac; }
-    .status.err { display: block; background: rgba(239, 68, 68, 0.14); border: 1px solid var(--err); color: #fca5a5; }
-    .status.info { display: block; background: rgba(79, 140, 255, 0.14); border: 1px solid var(--accent); color: #bfdbfe; }
+    .status { margin-top: 10px; padding: 9px 12px; border-radius: 10px; font-size: 0.84rem; font-weight: 600; display: none; }
+    .status.ok { display: block; background: rgba(16, 185, 129, 0.14); border: 1px solid var(--ok); color: #6ee7b7; }
+    .status.err { display: block; background: rgba(244, 63, 94, 0.15); border: 1px solid var(--err); color: #fda4af; }
+    .status.info { display: block; background: rgba(99, 102, 241, 0.15); border: 1px solid var(--accent); color: #c7d2fe; }
 
-    .full-card { margin-top: 18px; }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 10px;
-      font-size: 0.88rem;
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.85rem; }
+    th, td { text-align: left; padding: 10px 10px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    tbody tr:hover { background: rgba(99, 102, 241, 0.06); }
+
+    .live-charts { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+    @media (max-width: 820px) { .live-charts { grid-template-columns: 1fr; } }
+    .chart-card { background: rgba(5, 8, 18, 0.82); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+    .chart-card h3 { margin: 0 0 10px; font-size: 0.88rem; color: #5eead4; }
+    .bar-row { margin-bottom: 9px; }
+    .bar-label { display: flex; justify-content: space-between; font-size: 0.78rem; margin-bottom: 3px; }
+    .bar-track { background: rgba(24, 33, 61, 0.85); border-radius: 999px; height: 10px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.4s ease; }
+
+    .quantum-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 12px; }
+    @media (max-width: 720px) { .quantum-grid { grid-template-columns: 1fr; } }
+    .q-panel { padding: 15px; border-radius: 12px; background: rgba(5, 8, 18, 0.82); border: 1px solid var(--border); font-size: 0.86rem; }
+    .q-panel.broken { border-color: rgba(244, 63, 94, 0.65); box-shadow: inset 0 0 20px rgba(244, 63, 94, 0.06); }
+    .q-panel.safe { border-color: rgba(16, 185, 129, 0.65); box-shadow: inset 0 0 20px rgba(16, 185, 129, 0.06); }
+
+    .chart-img-card {
+      background: rgba(5, 8, 18, 0.85); border: 1px solid var(--border); border-radius: 12px;
+      padding: 8px; cursor: zoom-in; transition: transform 0.16s, border-color 0.16s;
     }
-    th, td {
-      text-align: left;
-      padding: 9px 10px;
-      border-bottom: 1px solid var(--border);
+    .chart-img-card:hover { border-color: var(--accent-2); transform: translateY(-2px); }
+    .chart-img-card img { width: 100%; height: auto; border-radius: 8px; display: block; }
+
+    .modal {
+      position: fixed; inset: 0; z-index: 50; background: rgba(3, 5, 12, 0.88);
+      backdrop-filter: blur(8px);
+      display: none; align-items: center; justify-content: center; padding: 24px;
     }
-    th { color: var(--muted); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; }
-    .bar-wrap { background: var(--bg); border-radius: 4px; height: 8px; width: 120px; overflow: hidden; }
-    .bar { background: linear-gradient(90deg, var(--accent), var(--accent-2)); height: 100%; }
+    .modal.open { display: flex; }
+    .modal img { max-width: 95vw; max-height: 88vh; border-radius: 12px; border: 1px solid var(--border-hi); }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <div>
-        <h1>Cryptography Simulation Lab</h1>
-        <div class="subtitle">Phase 1: Classical ("Old Lock") Encryption &amp; Decryption Pipeline</div>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <h1><span class="brand-dot"></span> Post-Quantum Medical Security Lab</h1>
+        <div class="subtitle">Simulation &amp; Benchmark: RSA+AES ("Old Lock") vs. ML-KEM+AES ("New Lock")</div>
       </div>
-      <div class="badges">
-        <span class="badge">Phase 1 Active: AES-256-GCM &amp; RSA-OAEP</span>
-        <span class="badge soon">Phase 2 Next: ML-KEM + AES</span>
-      </div>
-    </header>
-
-    <div class="grid">
-      <!-- Left: Input & Controls -->
-      <section class="card">
-        <h2>
-          <span>1. Input Medical Report</span>
-          <span id="inputBytes" style="font-size:0.82rem;color:var(--muted);">0 bytes</span>
-        </h2>
-        <label for="plaintext">Plaintext Data (edit, paste, or load sample)</label>
-        <textarea id="plaintext" placeholder="Enter medical report text..."></textarea>
-
-        <div class="row">
-          <div class="col">
-            <label for="scheme">Encryption Scheme</label>
-            <select id="scheme">
-              <option value="rsa_hybrid">RSA-OAEP + AES-256-GCM (Hybrid / Old Lock)</option>
-              <option value="aes">AES-256-GCM (Symmetric Only)</option>
-              <option value="rsa_raw">Pure RSA-OAEP (Small File &le; 190 B)</option>
-            </select>
-          </div>
-          <div class="col">
-            <label for="rsaBits">RSA Key Size</label>
-            <select id="rsaBits">
-              <option value="2048" selected>2048 bits (Standard)</option>
-              <option value="3072">3072 bits</option>
-              <option value="4096">4096 bits</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="btn-row">
-          <button class="btn-primary" id="btnEncrypt">Encrypt</button>
-          <button class="btn-success" id="btnDecrypt" disabled>Decrypt &amp; Verify</button>
-          <button class="btn-warn" id="btnTamper" disabled>Tamper 1 Byte</button>
-          <button class="btn-ghost" id="btnLoadSample">Reload Sample Report</button>
-          <button class="btn-ghost" id="btnCompare">Compare All 3</button>
-        </div>
-        <div id="leftStatus" class="status"></div>
-      </section>
-
-      <!-- Right: Live Simulation Output -->
-      <section class="card">
-        <h2>
-          <span>2. Encryption &amp; Decryption Inspector</span>
-          <span id="activeScheme" style="font-size:0.82rem;color:var(--accent-2);">Ready</span>
-        </h2>
-
-        <div class="metrics">
-          <div class="metric"><div class="k">Key Size</div><div class="v" id="mKeySize">—</div></div>
-          <div class="metric"><div class="k">Encrypt Time</div><div class="v" id="mEncTime">—</div></div>
-          <div class="metric"><div class="k">Decrypt Time</div><div class="v" id="mDecTime">—</div></div>
-          <div class="metric"><div class="k">Keygen Time</div><div class="v" id="mKeygenTime">—</div></div>
-          <div class="metric"><div class="k">Ciphertext Size</div><div class="v" id="mCipherSize">—</div></div>
-          <div class="metric"><div class="k">Overhead</div><div class="v" id="mOverhead">—</div></div>
-        </div>
-
-        <label style="margin-top:12px;">Execution Trace</label>
-        <ul class="steps" id="stepList">
-          <li>Click <strong>Encrypt</strong> to run the simulation.</li>
-        </ul>
-
-        <label style="margin-top:12px;">Encrypted Payload (Base64)</label>
-        <div class="mono-box" id="cipherBox">—</div>
-
-        <label style="margin-top:12px;">Decrypted Output</label>
-        <div class="mono-box" id="decryptedBox">—</div>
-        <div id="verifyStatus" class="status"></div>
-      </section>
+      <nav class="tab-bar" role="tablist">
+        <button class="tab-btn active" data-tab="overview" role="tab">1. Overview &amp; Threat</button>
+        <button class="tab-btn" data-tab="lab" role="tab">2. Live Encryption Lab</button>
+        <button class="tab-btn" data-tab="compare" role="tab">3. Live Comparison</button>
+        <button class="tab-btn" data-tab="benchmark" role="tab">4. Synthea Benchmark</button>
+      </nav>
     </div>
+  </header>
 
-    <!-- Bottom: Side-by-Side Comparison -->
-    <section class="card full-card">
-      <h2>
-        <span>3. Side-by-Side Classical Comparison</span>
-        <span style="font-size:0.82rem;color:var(--muted);">Click "Compare All 3" above to benchmark on current input</span>
-      </h2>
-      <div id="compareContainer" style="color:var(--muted);font-size:0.9rem;">
-        No comparison run yet.
+  <main class="container">
+    <!-- TAB 1: OVERVIEW & QUANTUM THREAT -->
+    <section id="tab-overview" class="tab-panel active">
+      <div class="kpi-strip" id="kpiStrip">
+        <div class="kpi">
+          <div class="label">Recommended Quantum-Safe Lock</div>
+          <div class="val">ML-KEM-768 + AES</div>
+          <div class="sub">NIST FIPS 203 (192-bit PQ security)</div>
+        </div>
+        <div class="kpi">
+          <div class="label">Keygen Speedup vs RSA-3072</div>
+          <div class="val" id="kpiSpeedup">~188x Faster</div>
+          <div class="sub" id="kpiSpeedupSub">21.7 ms vs 4063.9 ms avg</div>
+        </div>
+        <div class="kpi">
+          <div class="label">Quantum Threat (Shor's Alg)</div>
+          <div class="val" style="color:#fca5a5;">RSA: 0 bits</div>
+          <div class="sub">ML-KEM: 128 / 192 / 256 bits intact</div>
+        </div>
+        <div class="kpi">
+          <div class="label">Medical Dataset Verified</div>
+          <div class="val" id="kpiReports">11 Reports</div>
+          <div class="sub">Synthea EHRs + Sample Report</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span>Quantum Threat Explorer (Why Upgrade from RSA+AES to ML-KEM+AES?)</span>
+          <div style="display:flex;align-items:center;gap:8px;font-size:0.82rem;">
+            <label for="rsaSlider" style="margin:0;">Test RSA Key Size:</label>
+            <select id="rsaSlider" style="width:auto;padding:4px 8px;">
+              <option value="2048" selected>RSA-2048 (Current Standard)</option>
+              <option value="3072">RSA-3072 (128-bit Classical)</option>
+              <option value="4096">RSA-4096</option>
+              <option value="15360">RSA-15360 (256-bit Classical — Impractical)</option>
+            </select>
+          </div>
+        </h2>
+
+        <div class="quantum-grid">
+          <div class="q-panel broken">
+            <strong id="qRsaTitle" style="color:#fca5a5;">Old Lock: RSA-2048 + AES-256</strong>
+            <p id="qRsaDesc" style="margin:8px 0 0;color:var(--muted);">
+              Shor's Algorithm factors RSA-2048 in polynomial time <code>O((log N)^3)</code>.
+              Once the RSA-wrapped 32-byte AES session key is recovered, the medical report is exposed ("Harvest Now, Decrypt Later").
+              Effective post-quantum security: <strong style="color:#fca5a5;">0 bits</strong>.
+            </p>
+          </div>
+          <div class="q-panel safe">
+            <strong style="color:#86efac;">New Lock: ML-KEM-768 + AES-256</strong>
+            <p style="margin:8px 0 0;color:var(--muted);">
+              Based on Module Learning With Errors (MLWE) lattice problems — no known polynomial-time quantum attack exists.
+              Combined with AES-256-GCM (Grover's search leaves 128-bit PQ margin), patient records remain secure.
+              Effective post-quantum security: <strong style="color:#86efac;">192-bit (NIST Level 3)</strong>.
+            </p>
+          </div>
+        </div>
+
+        <div class="btn-row" style="margin-top:16px;">
+          <button class="btn-primary" id="btnGoLab">Start Live Encryption Lab &rarr;</button>
+          <button class="btn-ghost" id="btnGoBench">View Synthea Benchmark Charts &rarr;</button>
+        </div>
       </div>
     </section>
+
+    <!-- TAB 2: LIVE ENCRYPTION LAB -->
+    <section id="tab-lab" class="tab-panel">
+      <div class="grid">
+        <section class="card">
+          <h2>
+            <span>1. Medical Report Input</span>
+            <span id="inputBytes" style="font-size:0.82rem;color:var(--muted);font-family:var(--mono);">0 bytes</span>
+          </h2>
+
+          <div class="row" style="margin-top:0;margin-bottom:10px;align-items:end;">
+            <div class="col">
+              <label for="reportSelect">Dataset Report (Synthea / Sample)</label>
+              <select id="reportSelect"></select>
+            </div>
+            <div>
+              <label class="file-btn btn-ghost" style="margin:0;">
+                Upload .txt
+                <input id="fileUpload" type="file" accept=".txt,.md,.csv,.json,.log" hidden />
+              </label>
+            </div>
+          </div>
+
+          <label for="plaintext">Plaintext Medical Data (editable)</label>
+          <textarea id="plaintext" placeholder="Enter or load a medical report..."></textarea>
+
+          <div class="row">
+            <div class="col" style="flex:1.4;">
+              <label for="scheme">Encryption Scheme</label>
+              <select id="scheme">
+                <option value="ml_kem">ML-KEM + AES-256-GCM (New Lock / Post-Quantum)</option>
+                <option value="rsa_hybrid" selected>RSA-OAEP + AES-256-GCM (Old Lock / Hybrid)</option>
+                <option value="aes">AES-256-GCM (Symmetric Only)</option>
+                <option value="rsa_raw">Pure RSA-OAEP (Small File &le; 190 B)</option>
+              </select>
+            </div>
+            <div class="col">
+              <label for="rsaBits">RSA Key Size</label>
+              <select id="rsaBits">
+                <option value="2048" selected>2048 bits</option>
+                <option value="3072">3072 bits</option>
+                <option value="4096">4096 bits</option>
+              </select>
+            </div>
+            <div class="col">
+              <label for="mlKemVariant">ML-KEM Variant</label>
+              <select id="mlKemVariant">
+                <option value="ML-KEM-512">ML-KEM-512 (128-bit)</option>
+                <option value="ML-KEM-768" selected>ML-KEM-768 (192-bit)</option>
+                <option value="ML-KEM-1024">ML-KEM-1024 (256-bit)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button class="btn-primary" id="btnEncrypt">Encrypt</button>
+            <button class="btn-success" id="btnDecrypt" disabled>Decrypt &amp; Verify</button>
+            <button class="btn-warn" id="btnTamper" disabled>Tamper 1 Byte</button>
+            <button class="btn-ghost" id="btnLoadSample">Reload Report</button>
+            <button class="btn-ghost" id="btnCompare">Compare All (Old vs New)</button>
+          </div>
+          <div id="leftStatus" class="status"></div>
+        </section>
+
+        <section class="card">
+          <h2>
+            <span>2. Encryption &amp; Decryption Inspector</span>
+            <span id="activeScheme" style="font-size:0.8rem;color:var(--accent-2);">Ready</span>
+          </h2>
+
+          <div class="pipeline">
+            <div class="stage" id="stKey">1. Keygen / KEM</div>
+            <div class="stage" id="stLock">2. AES-256-GCM Lock</div>
+            <div class="stage" id="stVerify">3. Tag Verify &amp; Decrypt</div>
+          </div>
+
+          <div class="metrics">
+            <div class="metric"><div class="k">Security / Key</div><div class="v" id="mKeySize">—</div></div>
+            <div class="metric"><div class="k">Encrypt Time</div><div class="v" id="mEncTime">—</div></div>
+            <div class="metric"><div class="k">Decrypt Time</div><div class="v" id="mDecTime">—</div></div>
+            <div class="metric"><div class="k">Keygen Time</div><div class="v" id="mKeygenTime">—</div></div>
+            <div class="metric"><div class="k">Ciphertext Size</div><div class="v" id="mCipherSize">—</div></div>
+            <div class="metric"><div class="k">Overhead</div><div class="v" id="mOverhead">—</div></div>
+          </div>
+
+          <div class="envelope-wrap" id="envelopeViz" style="display:none;">
+            <div style="display:flex;justify-content:space-between;font-size:0.76rem;color:var(--muted);">
+              <span>Cryptographic Envelope Structure (Proportional Bytes)</span>
+              <span id="envTotalBytes" style="font-family:var(--mono);"></span>
+            </div>
+            <div class="envelope-bar" id="envBar"></div>
+            <div class="env-legend" id="envLegend"></div>
+          </div>
+
+          <div class="pill-row" id="envelopePills"></div>
+
+          <label style="margin-top:10px;">Execution Trace</label>
+          <ul class="steps" id="stepList">
+            <li>Select a scheme and click <strong>Encrypt</strong> to inspect the cryptographic pipeline.</li>
+          </ul>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:6px;flex-wrap:wrap;">
+            <label style="margin:0;">Encrypted Payload (<span id="viewFmtLabel">Base64</span>)</label>
+            <div style="display:flex;gap:6px;">
+              <button class="btn-ghost btn-sm" id="btnToggleFmt" disabled>Show Hex</button>
+              <button class="btn-ghost btn-sm" id="btnCopyCipher" disabled>Copy</button>
+              <button class="btn-ghost btn-sm" id="btnDownloadEnc" disabled>Download .enc</button>
+            </div>
+          </div>
+          <div class="mono-box" id="cipherBox">—</div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;">
+            <label style="margin:0;">Decrypted Output</label>
+            <button class="btn-ghost btn-sm" id="btnDownloadDec" disabled>Download .txt</button>
+          </div>
+          <div class="mono-box" id="decryptedBox">—</div>
+          <div id="verifyStatus" class="status"></div>
+        </section>
+      </div>
+    </section>
+
+    <!-- TAB 3: LIVE COMPARISON -->
+    <section id="tab-compare" class="tab-panel">
+      <div class="card">
+        <h2>
+          <span>Live Side-by-Side Comparison (Old Lock vs. New Lock)</span>
+          <button class="btn-primary btn-sm" id="btnCompareTab">Run Live Comparison on Current Report</button>
+        </h2>
+        <div id="compareCharts" class="live-charts" style="display:none;"></div>
+        <div id="compareContainer" style="color:var(--muted);font-size:0.88rem;">
+          Click <strong>Run Live Comparison on Current Report</strong> (or <strong>Compare All</strong> in the Live Lab) to benchmark all 4 schemes.
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: SYNTHEA BENCHMARK -->
+    <section id="tab-benchmark" class="tab-panel">
+      <div class="card">
+        <h2>
+          <span>Synthea Dataset Benchmark &amp; Charts</span>
+          <span id="benchMeta" style="font-size:0.8rem;color:var(--muted);">Loading benchmark...</span>
+        </h2>
+        <div id="benchSummaryTable" style="color:var(--muted);font-size:0.88rem;">Loading...</div>
+        <div id="benchCharts" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;margin-top:16px;"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="chartModal" class="modal" title="Click anywhere or press Escape to close">
+    <img id="chartModalImg" src="" alt="Expanded benchmark chart" />
   </div>
 
   <script>
     const el = (id) => document.getElementById(id);
     let lastEncrypted = null;
+    let lastDecryptedText = "";
+    let showHex = false;
+
+    function switchTab(tabName, pushHash = true) {
+      const valid = ["overview", "lab", "compare", "benchmark"];
+      const target = valid.includes(tabName) ? tabName : "overview";
+      document.querySelectorAll(".tab-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.tab === target);
+      });
+      document.querySelectorAll(".tab-panel").forEach((p) => {
+        p.classList.toggle("active", p.id === `tab-${target}`);
+      });
+      if (pushHash && location.hash !== `#${target}`) {
+        history.pushState(null, "", `#${target}`);
+      }
+    }
 
     function updateByteCount() {
       const bytes = new TextEncoder().encode(el("plaintext").value).length;
       el("inputBytes").textContent = `${bytes} bytes`;
+    }
+
+    function syncControlStates() {
+      const s = el("scheme").value;
+      el("rsaBits").disabled = s === "aes" || s === "ml_kem";
+      el("mlKemVariant").disabled = s !== "ml_kem";
+    }
+
+    function setStages(keyState, lockState, verifyState) {
+      el("stKey").className = `stage ${keyState}`;
+      el("stLock").className = `stage ${lockState}`;
+      el("stVerify").className = `stage ${verifyState}`;
     }
 
     function setStatus(id, type, msg) {
@@ -282,14 +578,6 @@
       box.className = `status ${type}`;
       box.textContent = msg;
       box.style.display = type ? "block" : "none";
-    }
-
-    async function loadSampleReport() {
-      const res = await fetch("/api/sample-report");
-      const data = await res.json();
-      el("plaintext").value = data.plaintext;
-      updateByteCount();
-      setStatus("leftStatus", "info", `Loaded ${data.filename} (${data.bytes} bytes).`);
     }
 
     function renderSteps(steps) {
@@ -302,12 +590,128 @@
       });
     }
 
+    function renderEnvelopeVisualizer(data) {
+      const segments = [];
+      const total = data.ciphertext_bytes;
+      if (data.scheme === "aes") {
+        segments.push({ label: "Nonce 12B", bytes: 12, cls: "env-nonce" });
+        segments.push({ label: "Tag 16B", bytes: 16, cls: "env-tag" });
+        segments.push({ label: `Data ${data.plaintext_bytes}B`, bytes: data.plaintext_bytes, cls: "env-data" });
+      } else if (data.scheme === "rsa_raw") {
+        segments.push({ label: `RSA-OAEP Block ${total}B`, bytes: total, cls: "env-rsa" });
+      } else if (data.scheme === "rsa_hybrid") {
+        const w = data.wrapped_key_bytes || 256;
+        segments.push({ label: "Hdr", bytes: 6, cls: "env-hdr" });
+        segments.push({ label: `RSA Key ${w}B`, bytes: w, cls: "env-rsa" });
+        segments.push({ label: "12B", bytes: 12, cls: "env-nonce" });
+        segments.push({ label: "16B", bytes: 16, cls: "env-tag" });
+        segments.push({ label: `AES Data ${data.plaintext_bytes}B`, bytes: data.plaintext_bytes, cls: "env-data" });
+      } else if (data.scheme === "ml_kem") {
+        const k = data.kem_ciphertext_bytes || 1088;
+        segments.push({ label: "Hdr", bytes: 7, cls: "env-hdr" });
+        segments.push({ label: `ML-KEM CT ${k}B`, bytes: k, cls: "env-kem" });
+        segments.push({ label: "12B", bytes: 12, cls: "env-nonce" });
+        segments.push({ label: "16B", bytes: 16, cls: "env-tag" });
+        segments.push({ label: `AES Data ${data.plaintext_bytes}B`, bytes: data.plaintext_bytes, cls: "env-data" });
+      }
+
+      el("envelopeViz").style.display = "block";
+      el("envTotalBytes").textContent = `Total: ${total} bytes`;
+      const bar = el("envBar");
+      const legend = el("envLegend");
+      bar.innerHTML = "";
+      legend.innerHTML = "";
+
+      segments.forEach((seg) => {
+        const pct = Math.max(4, (seg.bytes / total) * 100);
+        const div = document.createElement("div");
+        div.className = `env-seg ${seg.cls}`;
+        div.style.width = `${pct}%`;
+        div.title = `${seg.label} (${seg.bytes} bytes)`;
+        div.textContent = pct > 10 ? seg.label : "";
+        bar.appendChild(div);
+
+        const item = document.createElement("span");
+        item.textContent = `▪ ${seg.label} (${seg.bytes} B)`;
+        legend.appendChild(item);
+      });
+    }
+
+    function renderEnvelopePills(data) {
+      const row = el("envelopePills");
+      row.innerHTML = "";
+      const pills = [];
+      if (data.scheme === "ml_kem") {
+        pills.push({ text: "QUANTUM-SAFE (NIST FIPS 203)", cls: "safe" });
+        pills.push({ text: `ek: ${data.public_key_bytes} B`, cls: "" });
+        pills.push({ text: `KEM CT: ${data.kem_ciphertext_bytes} B`, cls: "" });
+      } else if (data.scheme === "rsa_hybrid" || data.scheme === "rsa_raw") {
+        pills.push({ text: "QUANTUM-VULNERABLE (Shor's)", cls: "vuln" });
+        pills.push({ text: `pub PEM: ${data.public_key_bytes} B`, cls: "" });
+        if (data.wrapped_key_bytes) pills.push({ text: `Wrapped AES Key: ${data.wrapped_key_bytes} B`, cls: "" });
+      } else {
+        pills.push({ text: "SYMMETRIC (Grover 128-bit PQ)", cls: "safe" });
+        pills.push({ text: "Nonce: 12 B | Tag: 16 B", cls: "" });
+      }
+      pills.forEach((p) => {
+        const span = document.createElement("span");
+        span.className = `info-pill ${p.cls}`;
+        span.textContent = p.text;
+        row.appendChild(span);
+      });
+    }
+
+    function renderCipherPreview() {
+      if (!lastEncrypted) return;
+      if (showHex) {
+        const raw = atob(lastEncrypted.ciphertext_b64);
+        const hex = Array.from(raw, (c) => c.charCodeAt(0).toString(16).padStart(2, "0")).join(" ");
+        el("cipherBox").textContent = hex;
+        el("viewFmtLabel").textContent = "Hex";
+        el("btnToggleFmt").textContent = "Show Base64";
+      } else {
+        el("cipherBox").textContent = lastEncrypted.ciphertext_b64;
+        el("viewFmtLabel").textContent = "Base64";
+        el("btnToggleFmt").textContent = "Show Hex";
+      }
+    }
+
+    async function loadReportList() {
+      try {
+        const res = await fetch("/api/reports");
+        const data = await res.json();
+        const sel = el("reportSelect");
+        sel.innerHTML = "";
+        (data.reports || []).forEach((name) => {
+          const opt = document.createElement("option");
+          opt.value = name;
+          opt.textContent = name;
+          sel.appendChild(opt);
+        });
+      } catch (_) {}
+    }
+
+    async function loadSelectedReport(name) {
+      const url = name ? `/api/report?name=${encodeURIComponent(name)}` : "/api/sample-report";
+      const res = await fetch(url);
+      const data = await res.json();
+      el("plaintext").value = data.plaintext;
+      updateByteCount();
+      setStatus("leftStatus", "info", `Loaded ${data.filename} (${data.bytes} bytes).`);
+    }
+
+    async function loadSampleReport() {
+      await loadSelectedReport(el("reportSelect").value || "sample_report.txt");
+    }
+
     async function runEncrypt() {
       setStatus("leftStatus", "", "");
       setStatus("verifyStatus", "", "");
       el("decryptedBox").textContent = "—";
       el("mDecTime").textContent = "—";
       el("btnEncrypt").disabled = true;
+      el("btnDownloadDec").disabled = true;
+      setStages("active", "", "");
 
       try {
         const res = await fetch("/api/encrypt", {
@@ -317,6 +721,7 @@
             scheme: el("scheme").value,
             plaintext: el("plaintext").value,
             rsa_bits: Number(el("rsaBits").value),
+            ml_kem_variant: el("mlKemVariant").value,
           }),
         });
         const data = await res.json();
@@ -329,13 +734,20 @@
         el("mEncTime").textContent = `${data.encrypt_ms.toFixed(3)} ms`;
         el("mCipherSize").textContent = `${data.ciphertext_bytes} B`;
         el("mOverhead").textContent = `+${data.overhead_bytes} B`;
-        el("cipherBox").textContent = data.ciphertext_b64;
+        renderCipherPreview();
+        renderEnvelopeVisualizer(data);
+        renderEnvelopePills(data);
         renderSteps(data.steps);
+        setStages("ok", "ok", "active");
 
         el("btnDecrypt").disabled = false;
         el("btnTamper").disabled = false;
-        setStatus("leftStatus", "ok", "Encrypted successfully. Now click 'Decrypt & Verify' or 'Tamper 1 Byte'.");
+        el("btnCopyCipher").disabled = false;
+        el("btnToggleFmt").disabled = false;
+        el("btnDownloadEnc").disabled = false;
+        setStatus("leftStatus", "ok", "Encrypted! Click 'Decrypt & Verify' or 'Tamper 1 Byte'.");
       } catch (err) {
+        setStages("err", "", "");
         setStatus("leftStatus", "err", err.message);
       } finally {
         el("btnEncrypt").disabled = false;
@@ -350,8 +762,9 @@
       let bin = "";
       bytes.forEach((b) => (bin += String.fromCharCode(b)));
       lastEncrypted.ciphertext_b64 = btoa(bin);
-      el("cipherBox").textContent = lastEncrypted.ciphertext_b64;
-      setStatus("leftStatus", "info", "Flipped 1 byte at the end of ciphertext! Click 'Decrypt & Verify' to test integrity.");
+      renderCipherPreview();
+      setStages("ok", "err", "active");
+      setStatus("leftStatus", "info", "Flipped last byte (0xFF XOR) in ciphertext! Click 'Decrypt & Verify' to test integrity.");
     }
 
     async function runDecrypt() {
@@ -366,25 +779,67 @@
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || "Decryption failed");
 
+        lastDecryptedText = data.plaintext;
         el("mDecTime").textContent = `${data.decrypt_ms.toFixed(3)} ms`;
         el("decryptedBox").textContent = data.plaintext;
         renderSteps([...lastEncrypted.steps, ...data.steps]);
 
         const matches = data.plaintext === el("plaintext").value;
         if (matches) {
+          setStages("ok", "ok", "ok");
+          el("btnDownloadDec").disabled = false;
           setStatus("verifyStatus", "ok", "VERIFIED MATCH: Decrypted text matches original report byte-for-byte.");
         } else {
+          setStages("ok", "ok", "err");
           setStatus("verifyStatus", "err", "MISMATCH: Decrypted output differs from original input.");
         }
       } catch (err) {
-        el("decryptedBox").textContent = "(Decryption aborted)";
+        el("decryptedBox").textContent = "(Decryption aborted — authentication tag or key check failed)";
+        setStages("ok", "err", "err");
         setStatus("verifyStatus", "err", `INTEGRITY / DECRYPTION ERROR: ${err.message}`);
       }
     }
 
-    async function runCompare() {
+    function renderLiveCompareCharts(results) {
+      const box = el("compareCharts");
+      box.style.display = "grid";
+      const maxTotal = Math.max(...results.map((r) => r.keygen_ms + r.encrypt_ms + r.decrypt_ms), 0.1);
+      const maxSize = Math.max(...results.map((r) => r.ciphertext_bytes), 1);
+
+      const timeBars = results.map((r) => {
+        const total = r.keygen_ms + r.encrypt_ms + r.decrypt_ms;
+        const pct = Math.max(3, Math.round((total / maxTotal) * 100));
+        const color = r.name.includes("ML-KEM") ? "var(--accent-2)" : (r.name.includes("RSA") ? "var(--err)" : "var(--ok)");
+        return `
+          <div class="bar-row">
+            <div class="bar-label"><span>${r.name}</span><span style="font-family:var(--mono)">${total.toFixed(2)} ms</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${color};"></div></div>
+          </div>
+        `;
+      }).join("");
+
+      const sizeBars = results.map((r) => {
+        const pct = Math.max(4, Math.round((r.ciphertext_bytes / maxSize) * 100));
+        const color = r.name.includes("ML-KEM") ? "var(--purple)" : "var(--accent)";
+        return `
+          <div class="bar-row">
+            <div class="bar-label"><span>${r.name}</span><span style="font-family:var(--mono)">${r.ciphertext_bytes} B</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${color};"></div></div>
+          </div>
+        `;
+      }).join("");
+
+      box.innerHTML = `
+        <div class="chart-card"><h3>Total Latency (Keygen + Encrypt + Decrypt)</h3>${timeBars}</div>
+        <div class="chart-card"><h3>Ciphertext Size on Current Report</h3>${sizeBars}</div>
+      `;
+    }
+
+    async function runCompare(switchToCompareTab = true) {
+      if (switchToCompareTab) switchTab("compare");
       el("btnCompare").disabled = true;
-      el("compareContainer").textContent = "Running benchmark...";
+      el("btnCompareTab").disabled = true;
+      el("compareContainer").textContent = "Running benchmark across all 4 schemes...";
       try {
         const res = await fetch("/api/compare", {
           method: "POST",
@@ -392,37 +847,33 @@
           body: JSON.stringify({
             plaintext: el("plaintext").value,
             rsa_bits: Number(el("rsaBits").value),
+            ml_kem_variant: el("mlKemVariant").value,
           }),
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || "Comparison failed");
 
-        const maxEnc = Math.max(...data.results.map((r) => r.encrypt_ms), 0.001);
-        const rows = data.results.map((r) => {
-          const pct = Math.max(4, Math.round((r.encrypt_ms / maxEnc) * 100));
-          return `
-            <tr>
-              <td><strong>${r.name}</strong></td>
-              <td>${r.key_size_bits} bits</td>
-              <td>${r.keygen_ms.toFixed(3)} ms</td>
-              <td>
-                ${r.encrypt_ms.toFixed(3)} ms
-                <div class="bar-wrap"><div class="bar" style="width:${pct}%"></div></div>
-              </td>
-              <td>${r.decrypt_ms.toFixed(3)} ms</td>
-              <td>${r.ciphertext_bytes} B</td>
-              <td>${r.verified ? "OK" : "FAIL"}</td>
-              <td style="color:var(--muted)">${r.note}</td>
-            </tr>
-          `;
-        }).join("");
+        renderLiveCompareCharts(data.results);
+
+        const rows = data.results.map((r) => `
+          <tr>
+            <td><strong>${r.name}</strong></td>
+            <td>${r.key_size_bits} bits</td>
+            <td>${r.keygen_ms.toFixed(3)} ms</td>
+            <td>${r.encrypt_ms.toFixed(3)} ms</td>
+            <td>${r.decrypt_ms.toFixed(3)} ms</td>
+            <td>${r.ciphertext_bytes} B</td>
+            <td>${r.verified ? "OK" : "FAIL"}</td>
+            <td style="color:var(--muted)">${r.note}</td>
+          </tr>
+        `).join("");
 
         el("compareContainer").innerHTML = `
           <table>
             <thead>
               <tr>
                 <th>Scheme</th>
-                <th>Key Size</th>
+                <th>Security / Key</th>
                 <th>Keygen</th>
                 <th>Encrypt</th>
                 <th>Decrypt</th>
@@ -438,17 +889,152 @@
         el("compareContainer").textContent = `Error: ${err.message}`;
       } finally {
         el("btnCompare").disabled = false;
+        el("btnCompareTab").disabled = false;
       }
     }
 
+    async function loadBenchmarkSummary() {
+      try {
+        const res = await fetch("/api/benchmark-summary");
+        if (!res.ok) {
+          el("benchMeta").textContent = "Run comparison/benchmark.py to generate charts";
+          el("benchSummaryTable").textContent = "No saved benchmark found yet.";
+          return;
+        }
+        const data = await res.json();
+        el("benchMeta").textContent = `${data.reports_count} medical reports × ${data.iterations_per_report} iterations`;
+        el("kpiReports").textContent = `${data.reports_count} Reports`;
+
+        const rsa3072 = data.summary.find((r) => r.algorithm === "RSA-3072+AES");
+        const mlkem768 = data.summary.find((r) => r.algorithm === "ML-KEM-768+AES");
+        if (rsa3072 && mlkem768 && mlkem768.keygen_ms > 0) {
+          const factor = Math.round(rsa3072.keygen_ms / mlkem768.keygen_ms);
+          el("kpiSpeedup").textContent = `~${factor}x Faster`;
+          el("kpiSpeedupSub").textContent = `${mlkem768.keygen_ms.toFixed(1)} ms vs ${rsa3072.keygen_ms.toFixed(1)} ms avg`;
+        }
+
+        const rows = data.summary.map((r) => `
+          <tr>
+            <td><strong>${r.algorithm}</strong></td>
+            <td>${r.family}</td>
+            <td>${r.keygen_ms.toFixed(2)} ms</td>
+            <td>${r.encrypt_ms.toFixed(2)} ms</td>
+            <td>${r.decrypt_ms.toFixed(2)} ms</td>
+            <td>${Math.round(r.public_key_bytes)} B</td>
+            <td>${Math.round(r.overhead_bytes)} B</td>
+            <td style="color:${r.shor_vulnerable ? "#fca5a5" : "#86efac"};font-weight:600;">
+              ${r.shor_vulnerable ? "BROKEN (0 b) — Shor's Alg" : `${r.quantum_security_bits}-bit Quantum-Safe`}
+            </td>
+          </tr>
+        `).join("");
+
+        el("benchSummaryTable").innerHTML = `
+          <table>
+            <thead>
+              <tr>
+                <th>Algorithm</th>
+                <th>Family</th>
+                <th>Avg Keygen</th>
+                <th>Avg Encrypt</th>
+                <th>Avg Decrypt</th>
+                <th>Public Key</th>
+                <th>Overhead</th>
+                <th>Quantum Security</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        `;
+
+        const charts = el("benchCharts");
+        charts.innerHTML = "";
+        (data.charts || []).forEach((c) => {
+          const div = document.createElement("div");
+          div.className = "chart-img-card";
+          const img = document.createElement("img");
+          img.src = `/charts/${c}`;
+          img.alt = c;
+          div.addEventListener("click", () => {
+            el("chartModalImg").src = img.src;
+            el("chartModal").classList.add("open");
+          });
+          div.appendChild(img);
+          charts.appendChild(div);
+        });
+      } catch (err) {
+        el("benchSummaryTable").textContent = `Error loading benchmark: ${err.message}`;
+      }
+    }
+
+    function downloadBytes(bytes, filename, mime) {
+      const blob = new Blob([bytes], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    document.querySelectorAll(".tab-btn").forEach((b) => {
+      b.addEventListener("click", () => switchTab(b.dataset.tab));
+    });
+    window.addEventListener("hashchange", () => switchTab(location.hash.replace("#", ""), false));
+    el("btnGoLab").addEventListener("click", () => switchTab("lab"));
+    el("btnGoBench").addEventListener("click", () => switchTab("benchmark"));
+
     el("plaintext").addEventListener("input", updateByteCount);
+    el("scheme").addEventListener("change", syncControlStates);
+    el("reportSelect").addEventListener("change", (e) => loadSelectedReport(e.target.value));
+    el("fileUpload").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      el("plaintext").value = await file.text();
+      updateByteCount();
+      setStatus("leftStatus", "info", `Uploaded ${file.name} (${el("inputBytes").textContent}).`);
+    });
+    el("btnToggleFmt").addEventListener("click", () => {
+      showHex = !showHex;
+      renderCipherPreview();
+    });
+    el("btnCopyCipher").addEventListener("click", async () => {
+      if (!lastEncrypted) return;
+      await navigator.clipboard.writeText(el("cipherBox").textContent);
+      setStatus("leftStatus", "info", `Copied ${el("viewFmtLabel").textContent} payload to clipboard.`);
+    });
+    el("btnDownloadEnc").addEventListener("click", () => {
+      if (!lastEncrypted) return;
+      const raw = atob(lastEncrypted.ciphertext_b64);
+      const bytes = Uint8Array.from(raw, (c) => c.charCodeAt(0));
+      downloadBytes(bytes, `${lastEncrypted.scheme}_encrypted.enc`, "application/octet-stream");
+    });
+    el("btnDownloadDec").addEventListener("click", () => {
+      if (!lastDecryptedText) return;
+      downloadBytes(lastDecryptedText, "decrypted_report.txt", "text/plain;charset=utf-8");
+    });
+    el("rsaSlider").addEventListener("change", (e) => {
+      const bits = e.target.value;
+      el("qRsaTitle").textContent = `Old Lock: RSA-${bits} + AES-256`;
+      const extra = bits === "15360"
+        ? "Even at 15,360 bits (256-bit classical, impractical ~minutes to keygen), Shor's Algorithm still breaks RSA in polynomial time!"
+        : `Shor's Algorithm factors RSA-${bits} in polynomial time O((log N)^3), exposing the wrapped AES session key.`;
+      el("qRsaDesc").innerHTML = `${extra} Effective post-quantum security: <strong style="color:#fca5a5;">0 bits</strong>.`;
+    });
+    el("chartModal").addEventListener("click", () => el("chartModal").classList.remove("open"));
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") el("chartModal").classList.remove("open");
+    });
     el("btnLoadSample").addEventListener("click", loadSampleReport);
     el("btnEncrypt").addEventListener("click", runEncrypt);
     el("btnDecrypt").addEventListener("click", runDecrypt);
     el("btnTamper").addEventListener("click", tamperCiphertext);
-    el("btnCompare").addEventListener("click", runCompare);
+    el("btnCompare").addEventListener("click", () => runCompare(true));
+    el("btnCompareTab").addEventListener("click", () => runCompare(false));
 
-    loadSampleReport();
+    if (location.hash) switchTab(location.hash.replace("#", ""), false);
+    syncControlStates();
+    loadReportList().then(loadSampleReport);
+    loadBenchmarkSummary();
   </script>
 </body>
 </html>

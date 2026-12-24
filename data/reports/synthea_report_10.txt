@@ -1,0 +1,46 @@
+SYNTHETIC ELECTRONIC HEALTH RECORD (SYNTHEA)
+For Post-Quantum Cryptography Simulation Only — No Real PHI
+============================================================
+Patient ID:   f39d31c4-9ba8-4468-9f48-065a8dc13e0f
+Name:         Mrs. Lisbeth69 Rowe323
+Gender:       F | Birthdate: 1983-09-30
+Location:     Malden, Massachusetts 02155
+SSN (Synth):  999-57-9112
+
+CLINICAL ENCOUNTERS (8):
+  - [1989-06-14T12:13:03Z] ambulatory: Encounter for symptom @ HALLMARK HEALTH SYSTEM
+  - [2008-12-05T12:13:03Z] wellness: General examination of patient (procedure) @ PCP127028
+  - [2011-06-17T12:13:03Z] ambulatory: Prenatal initial visit @ HALLMARK HEALTH SYSTEM
+  - [2017-10-13T12:13:03Z] outpatient: Encounter for check up (procedure) @ HALLMARK HEALTH SYSTEM
+  - [2017-10-20T12:13:03Z] wellness: General examination of patient (procedure) @ PCP127028
+  - [2018-10-18T12:13:03Z] outpatient: Consultation for treatment @ HALLMARK HEALTH SYSTEM
+  - [2018-10-26T12:13:03Z] wellness: General examination of patient (procedure) @ PCP127028
+  - [2019-07-26T12:13:03Z] outpatient: Patient encounter procedure @ HALLMARK HEALTH SYSTEM
+
+DIAGNOSED CONDITIONS (12):
+  - [1989-06-14] 40055000: Chronic sinusitis (disorder)
+  - [2008-12-05] 162864005: Body mass index 30+ - obesity (finding)
+  - [2011-06-17] 19169002: Miscarriage in first trimester
+  - [2017-10-13] 53741008: Coronary Heart Disease
+  - [2020-03-07] 49727002: Cough (finding)
+  - [2020-03-07] 84229001: Fatigue (finding)
+  - [2020-03-07] 267036007: Dyspnea (finding)
+  - [2020-03-07] 56018004: Wheezing (finding)
+  - [2020-03-07] 386661006: Fever (finding)
+  - [2020-03-07] 36955009: Loss of taste (finding)
+  - [2020-03-07] 840544004: Suspected COVID-19
+  - [2020-03-07] 840539006: COVID-19
+
+PRESCRIBED MEDICATIONS (12):
+  - [2017-10-13] Clopidogrel 75 MG Oral Tablet (Reason: )
+  - [2017-10-13] Simvastatin 20 MG Oral Tablet (Reason: )
+  - [2017-10-13] Amlodipine 5 MG Oral Tablet (Reason: )
+  - [2017-10-13] Nitroglycerin 0.4 MG/ACTUAT Mucosal Spray (Reason: )
+  - [2017-10-13] Clopidogrel 75 MG Oral Tablet (Reason: )
+  - [2017-10-13] Nitroglycerin 0.4 MG/ACTUAT Mucosal Spray (Reason: )
+  - [2017-10-13] Simvastatin 20 MG Oral Tablet (Reason: )
+  - [2017-10-13] Amlodipine 5 MG Oral Tablet (Reason: )
+  - [2017-10-20] Clopidogrel 75 MG Oral Tablet (Reason: )
+  - [2017-10-20] Nitroglycerin 0.4 MG/ACTUAT Mucosal Spray (Reason: )
+  - [2017-10-20] Simvastatin 20 MG Oral Tablet (Reason: )
+  - [2017-10-20] Amlodipine 5 MG Oral Tablet (Reason: )

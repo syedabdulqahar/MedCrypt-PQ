@@ -1,0 +1,35 @@
+SYNTHETIC ELECTRONIC HEALTH RECORD (SYNTHEA)
+For Post-Quantum Cryptography Simulation Only — No Real PHI
+============================================================
+Patient ID:   f58bf921-cba1-475a-b4f8-dc6fa3b8f89c
+Name:          Karyn217 Mueller846
+Gender:       F | Birthdate: 2019-06-12
+Location:     Colrain, Massachusetts 
+SSN (Synth):  999-81-4349
+
+CLINICAL ENCOUNTERS (8):
+  - [2019-06-12T04:21:14Z] wellness: Well child visit (procedure) @ PCP60243
+  - [2019-07-17T04:21:14Z] wellness: Well child visit (procedure) @ PCP60243
+  - [2019-09-18T04:21:14Z] wellness: Well child visit (procedure) @ PCP60243
+  - [2019-11-20T04:21:14Z] wellness: Well child visit (procedure) @ PCP60243
+  - [2020-02-19T04:21:14Z] wellness: Well child visit (procedure) @ PCP60243
+  - [2020-02-19T04:21:14Z] ambulatory: Encounter for symptom (procedure) @ BAYSTATE FRANKLIN MEDICAL CENTER
+  - [2020-02-19T05:30:14Z] inpatient: Hospital admission for isolation (procedure) @ BAYSTATE FRANKLIN MEDICAL CENTER
+  - [2020-05-20T04:21:14Z] wellness: Well child visit (procedure) @ PCP60243
+
+DIAGNOSED CONDITIONS (9):
+  - [2020-02-18] 267036007: Dyspnea (finding)
+  - [2020-02-18] 56018004: Wheezing (finding)
+  - [2020-02-18] 386661006: Fever (finding)
+  - [2020-02-18] 840544004: Suspected COVID-19
+  - [2020-02-19] 840539006: COVID-19
+  - [2020-02-19] 233604007: Pneumonia (disorder)
+  - [2020-02-19] 389087006: Hypoxemia (disorder)
+  - [2020-02-19] 271825005: Respiratory distress (finding)
+  - [2020-02-25] 706870000: Acute pulmonary embolism (disorder)
+
+PRESCRIBED MEDICATIONS (4):
+  - [2020-02-19] 0.4 ML Enoxaparin sodium 100 MG/ML Prefilled Syringe (Reason: )
+  - [2020-02-19] NDA020503 200 ACTUAT Albuterol 0.09 MG/ACTUAT Metered Dose Inhaler (Reason: Hypoxemia (disorder))
+  - [2020-02-19] Acetaminophen 500 MG Oral Tablet (Reason: )
+  - [2020-02-25] 1 ML Enoxaparin sodium 150 MG/ML Prefilled Syringe (Reason: Acute pulmonary embolism (disorder))

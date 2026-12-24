@@ -1,0 +1,25 @@
+SYNTHETIC ELECTRONIC HEALTH RECORD (SYNTHEA)
+For Post-Quantum Cryptography Simulation Only — No Real PHI
+============================================================
+Patient ID:   199c586f-af16-4091-9998-ee4cfc02ee7a
+Name:          Jimmie93 Harris789
+Gender:       F | Birthdate: 2004-01-09
+Location:     Pembroke, Massachusetts 
+SSN (Synth):  999-73-2461
+
+CLINICAL ENCOUNTERS (3):
+  - [2019-12-27T04:15:46Z] outpatient: Consultation for treatment @ BETH ISRAEL DEACONESS HOSPITAL - PLYMOUTH
+  - [2020-02-22T04:15:46Z] wellness: Well child visit (procedure) @ PCP139247
+  - [2020-03-02T04:15:46Z] ambulatory: Encounter for symptom (procedure) @ BETH ISRAEL DEACONESS HOSPITAL - PLYMOUTH
+
+DIAGNOSED CONDITIONS (7):
+  - [2020-03-01] 49727002: Cough (finding)
+  - [2020-03-01] 248595008: Sputum finding (finding)
+  - [2020-03-01] 422587007: Nausea (finding)
+  - [2020-03-01] 249497008: Vomiting symptom (finding)
+  - [2020-03-01] 386661006: Fever (finding)
+  - [2020-03-01] 840544004: Suspected COVID-19
+  - [2020-03-02] 840539006: COVID-19
+
+PRESCRIBED MEDICATIONS (1):
+  - [2019-12-26] Jolivette 28 Day Pack (Reason: )

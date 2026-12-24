@@ -1,0 +1,26 @@
+SYNTHETIC ELECTRONIC HEALTH RECORD (SYNTHEA)
+For Post-Quantum Cryptography Simulation Only — No Real PHI
+============================================================
+Patient ID:   f0f3bc8d-ef38-49ce-a2bd-dfdda982b271
+Name:          Jacinto644 Kris249
+Gender:       M | Birthdate: 2017-08-24
+Location:     Springfield, Massachusetts 01106
+SSN (Synth):  999-68-6630
+
+CLINICAL ENCOUNTERS (5):
+  - [2019-02-16T01:02:32Z] outpatient: Encounter for symptom @ SHRINERS' HOSPITAL FOR CHILDREN (THE)
+  - [2019-08-02T01:02:32Z] wellness: Well child visit (procedure) @ RIVERBEND MEDICAL GROUP INC
+  - [2019-10-31T01:02:32Z] outpatient: Encounter for symptom @ SHRINERS' HOSPITAL FOR CHILDREN (THE)
+  - [2020-01-31T01:02:32Z] wellness: Well child visit (procedure) @ RIVERBEND MEDICAL GROUP INC
+  - [2020-03-02T01:02:32Z] ambulatory: Encounter for symptom (procedure) @ MERCY MEDICAL CTR
+
+DIAGNOSED CONDITIONS (5):
+  - [2019-02-15] 65363002: Otitis media
+  - [2019-10-30] 65363002: Otitis media
+  - [2020-03-01] 386661006: Fever (finding)
+  - [2020-03-01] 840544004: Suspected COVID-19
+  - [2020-03-01] 840539006: COVID-19
+
+PRESCRIBED MEDICATIONS (2):
+  - [2019-10-30] Amoxicillin 250 MG Oral Capsule (Reason: )
+  - [2019-10-30] Acetaminophen 160 MG Chewable Tablet (Reason: )

@@ -70,6 +70,17 @@ class ClassicalCryptoTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             hybrid_decrypt_bytes(tampered, key_pair)
 
+    def test_rsa_hybrid_wrong_key_and_truncated_payload(self) -> None:
+        _, pub_a = generate_keypair(2048, b"pass-a")
+        priv_b, _ = generate_keypair(2048, b"pass-b")
+        encrypted = hybrid_encrypt_bytes(b"secret report", RSA.import_key(pub_a))
+        wrong_key = RSA.import_key(priv_b, passphrase=b"pass-b")
+
+        with self.assertRaises(ValueError):
+            hybrid_decrypt_bytes(encrypted, wrong_key)
+        with self.assertRaises(ValueError):
+            hybrid_decrypt_bytes(encrypted[:10], wrong_key)
+
     def test_run_baseline_on_sample_medical_report(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             out_dir = Path(tmp) / "output"

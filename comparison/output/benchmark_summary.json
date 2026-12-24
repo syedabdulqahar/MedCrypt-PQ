@@ -1,0 +1,91 @@
+{
+  "reports_count": 11,
+  "iterations_per_report": 3,
+  "summary": [
+    {
+      "algorithm": "RSA-2048+AES",
+      "family": "Classical (Old Lock)",
+      "classical_security_bits": 112,
+      "quantum_security_bits": 0,
+      "shor_vulnerable": true,
+      "reports_tested": 11,
+      "avg_report_bytes": 1794.4545,
+      "keygen_ms": 1937.2827,
+      "encrypt_ms": 1.6793,
+      "decrypt_ms": 6.3275,
+      "total_ms": 1945.2895,
+      "public_key_bytes": 450.0,
+      "private_key_bytes": 1865.0,
+      "overhead_bytes": 290.0
+    },
+    {
+      "algorithm": "RSA-3072+AES",
+      "family": "Classical (Old Lock)",
+      "classical_security_bits": 128,
+      "quantum_security_bits": 0,
+      "shor_vulnerable": true,
+      "reports_tested": 11,
+      "avg_report_bytes": 1794.4545,
+      "keygen_ms": 4063.895,
+      "encrypt_ms": 1.3378,
+      "decrypt_ms": 24.0972,
+      "total_ms": 4089.33,
+      "public_key_bytes": 624.0,
+      "private_key_bytes": 2645.0,
+      "overhead_bytes": 418.0
+    },
+    {
+      "algorithm": "ML-KEM-512+AES",
+      "family": "Post-Quantum (New Lock)",
+      "classical_security_bits": 128,
+      "quantum_security_bits": 128,
+      "shor_vulnerable": false,
+      "reports_tested": 11,
+      "avg_report_bytes": 1794.4545,
+      "keygen_ms": 15.3563,
+      "encrypt_ms": 21.367,
+      "decrypt_ms": 29.0508,
+      "total_ms": 65.774,
+      "public_key_bytes": 800.0,
+      "private_key_bytes": 1632.0,
+      "overhead_bytes": 803.0
+    },
+    {
+      "algorithm": "ML-KEM-768+AES",
+      "family": "Post-Quantum (New Lock)",
+      "classical_security_bits": 192,
+      "quantum_security_bits": 192,
+      "shor_vulnerable": false,
+      "reports_tested": 11,
+      "avg_report_bytes": 1794.4545,
+      "keygen_ms": 21.6632,
+      "encrypt_ms": 34.6726,
+      "decrypt_ms": 45.2341,
+      "total_ms": 101.5699,
+      "public_key_bytes": 1184.0,
+      "private_key_bytes": 2400.0,
+      "overhead_bytes": 1123.0
+    },
+    {
+      "algorithm": "ML-KEM-1024+AES",
+      "family": "Post-Quantum (New Lock)",
+      "classical_security_bits": 256,
+      "quantum_security_bits": 256,
+      "shor_vulnerable": false,
+      "reports_tested": 11,
+      "avg_report_bytes": 1794.4545,
+      "keygen_ms": 40.6268,
+      "encrypt_ms": 54.6924,
+      "decrypt_ms": 68.7999,
+      "total_ms": 164.1191,
+      "public_key_bytes": 1568.0,
+      "private_key_bytes": 3168.0,
+      "overhead_bytes": 1603.0
+    }
+  ],
+  "charts": [
+    "timing_comparison.png",
+    "size_comparison.png",
+    "quantum_security_comparison.png"
+  ]
+}

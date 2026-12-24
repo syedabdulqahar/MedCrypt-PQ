@@ -1,0 +1,43 @@
+SYNTHETIC ELECTRONIC HEALTH RECORD (SYNTHEA)
+For Post-Quantum Cryptography Simulation Only — No Real PHI
+============================================================
+Patient ID:   ae9efba3-ddc4-43f9-a781-f72019388548
+Name:         Mr. Jayson808 Fadel536
+Gender:       M | Birthdate: 1992-06-30
+Location:     Chicopee, Massachusetts 01020
+SSN (Synth):  999-27-3385
+
+CLINICAL ENCOUNTERS (8):
+  - [2010-08-24T10:51:58Z] wellness: General examination of patient (procedure) @ WESTERN MASS PHYSICIAN ASSOCIATES INC
+  - [2010-11-22T10:51:58Z] ambulatory: Hypertension follow-up encounter @ HOLYOKE MEDICAL CENTER
+  - [2011-08-30T10:51:58Z] wellness: General examination of patient (procedure) @ WESTERN MASS PHYSICIAN ASSOCIATES INC
+  - [2012-09-04T10:51:58Z] wellness: General examination of patient (procedure) @ WESTERN MASS PHYSICIAN ASSOCIATES INC
+  - [2013-09-10T10:51:58Z] wellness: General examination of patient (procedure) @ WESTERN MASS PHYSICIAN ASSOCIATES INC
+  - [2014-09-16T10:51:58Z] wellness: General examination of patient (procedure) @ WESTERN MASS PHYSICIAN ASSOCIATES INC
+  - [2015-09-22T10:51:58Z] wellness: General examination of patient (procedure) @ WESTERN MASS PHYSICIAN ASSOCIATES INC
+  - [2016-09-27T10:51:58Z] wellness: General examination of patient (procedure) @ WESTERN MASS PHYSICIAN ASSOCIATES INC
+
+DIAGNOSED CONDITIONS (11):
+  - [2010-08-24] 59621000: Hypertension
+  - [2019-11-24] 444814009: Viral sinusitis (disorder)
+  - [2020-03-11] 25064002: Headache (finding)
+  - [2020-03-11] 49727002: Cough (finding)
+  - [2020-03-11] 84229001: Fatigue (finding)
+  - [2020-03-11] 422587007: Nausea (finding)
+  - [2020-03-11] 249497008: Vomiting symptom (finding)
+  - [2020-03-11] 386661006: Fever (finding)
+  - [2020-03-11] 36955009: Loss of taste (finding)
+  - [2020-03-11] 840544004: Suspected COVID-19
+  - [2020-03-11] 840539006: COVID-19
+
+PRESCRIBED MEDICATIONS (10):
+  - [2010-11-22] amLODIPine 5 MG / Hydrochlorothiazide 12.5 MG / Olmesartan medoxomil 20 MG Oral Tablet (Reason: Hypertension)
+  - [2011-08-30] amLODIPine 5 MG / Hydrochlorothiazide 12.5 MG / Olmesartan medoxomil 20 MG Oral Tablet (Reason: Hypertension)
+  - [2012-09-04] amLODIPine 5 MG / Hydrochlorothiazide 12.5 MG / Olmesartan medoxomil 20 MG Oral Tablet (Reason: Hypertension)
+  - [2013-09-10] amLODIPine 5 MG / Hydrochlorothiazide 12.5 MG / Olmesartan medoxomil 20 MG Oral Tablet (Reason: Hypertension)
+  - [2014-09-16] amLODIPine 5 MG / Hydrochlorothiazide 12.5 MG / Olmesartan medoxomil 20 MG Oral Tablet (Reason: Hypertension)
+  - [2015-09-22] amLODIPine 5 MG / Hydrochlorothiazide 12.5 MG / Olmesartan medoxomil 20 MG Oral Tablet (Reason: Hypertension)
+  - [2016-09-27] amLODIPine 5 MG / Hydrochlorothiazide 12.5 MG / Olmesartan medoxomil 20 MG Oral Tablet (Reason: Hypertension)
+  - [2017-10-03] amLODIPine 5 MG / Hydrochlorothiazide 12.5 MG / Olmesartan medoxomil 20 MG Oral Tablet (Reason: Hypertension)
+  - [2018-10-09] amLODIPine 5 MG / Hydrochlorothiazide 12.5 MG / Olmesartan medoxomil 20 MG Oral Tablet (Reason: Hypertension)
+  - [2019-10-15] amLODIPine 5 MG / Hydrochlorothiazide 12.5 MG / Olmesartan medoxomil 20 MG Oral Tablet (Reason: Hypertension)

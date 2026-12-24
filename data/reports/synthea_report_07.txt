@@ -1,0 +1,42 @@
+SYNTHETIC ELECTRONIC HEALTH RECORD (SYNTHEA)
+For Post-Quantum Cryptography Simulation Only — No Real PHI
+============================================================
+Patient ID:   478a4846-0ae6-4ec8-8155-019708911526
+Name:         Mrs. Mariana775 Hane680
+Gender:       F | Birthdate: 1978-06-24
+Location:     Lowell, Massachusetts 01851
+SSN (Synth):  999-85-4926
+
+CLINICAL ENCOUNTERS (8):
+  - [1996-08-17T22:20:13Z] wellness: General examination of patient (procedure) @ PCP53096
+  - [1997-08-23T22:20:13Z] wellness: General examination of patient (procedure) @ PCP53096
+  - [1998-08-29T22:20:13Z] wellness: General examination of patient (procedure) @ PCP53096
+  - [1999-09-04T22:20:13Z] wellness: General examination of patient (procedure) @ PCP53096
+  - [2000-09-09T22:20:13Z] wellness: General examination of patient (procedure) @ PCP53096
+  - [2001-09-15T22:20:13Z] wellness: General examination of patient (procedure) @ PCP53096
+  - [2002-09-21T22:20:13Z] wellness: General examination of patient (procedure) @ PCP53096
+  - [2003-09-27T22:20:13Z] wellness: General examination of patient (procedure) @ PCP53096
+
+DIAGNOSED CONDITIONS (8):
+  - [1996-08-17] 59621000: Hypertension
+  - [2020-03-11] 49727002: Cough (finding)
+  - [2020-03-11] 84229001: Fatigue (finding)
+  - [2020-03-11] 267036007: Dyspnea (finding)
+  - [2020-03-11] 56018004: Wheezing (finding)
+  - [2020-03-11] 386661006: Fever (finding)
+  - [2020-03-11] 840544004: Suspected COVID-19
+  - [2020-03-11] 840539006: COVID-19
+
+PRESCRIBED MEDICATIONS (12):
+  - [1996-08-17] Hydrochlorothiazide 25 MG Oral Tablet (Reason: Hypertension)
+  - [1997-08-23] Hydrochlorothiazide 25 MG Oral Tablet (Reason: Hypertension)
+  - [1998-08-29] Hydrochlorothiazide 25 MG Oral Tablet (Reason: Hypertension)
+  - [1999-09-04] Hydrochlorothiazide 25 MG Oral Tablet (Reason: Hypertension)
+  - [2000-09-09] Hydrochlorothiazide 25 MG Oral Tablet (Reason: Hypertension)
+  - [2001-09-15] Hydrochlorothiazide 25 MG Oral Tablet (Reason: Hypertension)
+  - [2002-09-21] Hydrochlorothiazide 25 MG Oral Tablet (Reason: Hypertension)
+  - [2003-09-27] Hydrochlorothiazide 25 MG Oral Tablet (Reason: Hypertension)
+  - [2004-10-02] Hydrochlorothiazide 25 MG Oral Tablet (Reason: Hypertension)
+  - [2005-10-08] Hydrochlorothiazide 25 MG Oral Tablet (Reason: Hypertension)
+  - [2006-10-14] Hydrochlorothiazide 25 MG Oral Tablet (Reason: Hypertension)
+  - [2007-10-20] Hydrochlorothiazide 25 MG Oral Tablet (Reason: Hypertension)

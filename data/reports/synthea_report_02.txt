@@ -1,0 +1,29 @@
+SYNTHETIC ELECTRONIC HEALTH RECORD (SYNTHEA)
+For Post-Quantum Cryptography Simulation Only — No Real PHI
+============================================================
+Patient ID:   067318a4-db8f-447f-8b6e-f2f61e9baaa5
+Name:          Alva958 Krajcik437
+Gender:       F | Birthdate: 2016-08-01
+Location:     Walpole, Massachusetts 02081
+SSN (Synth):  999-15-5895
+
+CLINICAL ENCOUNTERS (5):
+  - [2019-07-08T08:02:25Z] wellness: Well child visit (procedure) @ PCP22490
+  - [2020-01-06T08:02:25Z] wellness: Well child visit (procedure) @ PCP22490
+  - [2020-02-12T08:02:25Z] emergency: Emergency room admission (procedure) @ NORWOOD HOSPITAL
+  - [2020-03-13T08:02:25Z] ambulatory: Encounter for symptom (procedure) @ NORWOOD HOSPITAL
+  - [2020-04-28T08:02:25Z] ambulatory: Encounter for symptom @ NORWOOD HOSPITAL
+
+DIAGNOSED CONDITIONS (8):
+  - [2020-02-12] 44465007: Sprain of ankle
+  - [2020-03-13] 49727002: Cough (finding)
+  - [2020-03-13] 248595008: Sputum finding (finding)
+  - [2020-03-13] 267060006: Diarrhea symptom (finding)
+  - [2020-03-13] 386661006: Fever (finding)
+  - [2020-03-13] 840544004: Suspected COVID-19
+  - [2020-03-13] 840539006: COVID-19
+  - [2020-04-28] 43878008: Streptococcal sore throat (disorder)
+
+PRESCRIBED MEDICATIONS (2):
+  - [2020-02-12] Acetaminophen 160 MG Chewable Tablet (Reason: )
+  - [2020-04-28] Penicillin V Potassium 250 MG Oral Tablet (Reason: Streptococcal sore throat (disorder))

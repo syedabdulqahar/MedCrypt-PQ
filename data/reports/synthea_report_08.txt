@@ -1,0 +1,24 @@
+SYNTHETIC ELECTRONIC HEALTH RECORD (SYNTHEA)
+For Post-Quantum Cryptography Simulation Only — No Real PHI
+============================================================
+Patient ID:   58cac9ec-4baa-46c1-b919-0ed13572b51d
+Name:         Ms. Isabel214 Carvajal694
+Gender:       F | Birthdate: 1970-06-13
+Location:     Fall River, Massachusetts 02720
+SSN (Synth):  999-90-2484
+
+CLINICAL ENCOUNTERS (4):
+  - [1989-08-26T13:29:26Z] ambulatory: Prenatal initial visit @ SOUTHCOAST HOSPITAL GROUP  INC
+  - [2012-06-23T13:29:26Z] wellness: General examination of patient (procedure) @ SOUTHCOAST PHYSICIANS GROUP  INC..
+  - [2016-05-07T13:29:26Z] emergency: Stroke @ SAINT ANNE'S HOSPITAL
+  - [2016-05-14T13:29:26Z] wellness: Death Certification @ SOUTHCOAST PHYSICIANS GROUP  INC..
+
+DIAGNOSED CONDITIONS (4):
+  - [1989-08-26] 19169002: Miscarriage in first trimester
+  - [2012-06-23] 15777000: Prediabetes
+  - [2012-06-23] 271737000: Anemia (disorder)
+  - [2016-05-07] 230690007: Stroke
+
+PRESCRIBED MEDICATIONS (2):
+  - [2016-05-07] Clopidogrel 75 MG Oral Tablet (Reason: )
+  - [2016-05-07] Alteplase 100 MG Injection (Reason: )

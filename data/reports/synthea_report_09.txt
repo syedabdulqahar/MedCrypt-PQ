@@ -1,0 +1,43 @@
+SYNTHETIC ELECTRONIC HEALTH RECORD (SYNTHEA)
+For Post-Quantum Cryptography Simulation Only — No Real PHI
+============================================================
+Patient ID:   df6b563d-1ff4-4833-9af8-84431e641e9c
+Name:         Ms. Christal240 Brown30
+Gender:       F | Birthdate: 1982-09-29
+Location:     Boston, Massachusetts 02118
+SSN (Synth):  999-21-5604
+
+CLINICAL ENCOUNTERS (8):
+  - [1983-01-22T16:12:58Z] ambulatory: Encounter for problem @ BETH ISRAEL DEACONESS HOSPITAL-MILTON INC
+  - [1984-10-05T16:12:58Z] ambulatory: Encounter for symptom @ BETH ISRAEL DEACONESS HOSPITAL-MILTON INC
+  - [2000-11-22T16:12:58Z] outpatient: Consultation for treatment @ SOUTH SHORE HOSPITAL
+  - [2001-11-28T16:12:58Z] wellness: General examination of patient (procedure) @ MEDICAL CARE OF BOSTON MANAGEMENT CORPORATION
+  - [2002-12-04T16:12:58Z] wellness: General examination of patient (procedure) @ MEDICAL CARE OF BOSTON MANAGEMENT CORPORATION
+  - [2003-12-10T16:12:58Z] wellness: General examination of patient (procedure) @ MEDICAL CARE OF BOSTON MANAGEMENT CORPORATION
+  - [2004-12-15T16:12:58Z] wellness: General examination of patient (procedure) @ MEDICAL CARE OF BOSTON MANAGEMENT CORPORATION
+  - [2005-12-21T16:12:58Z] wellness: General examination of patient (procedure) @ MEDICAL CARE OF BOSTON MANAGEMENT CORPORATION
+
+DIAGNOSED CONDITIONS (9):
+  - [1984-10-05] 446096008: Perennial allergic rhinitis
+  - [2000-11-22] 59621000: Hypertension
+  - [2015-02-11] 87433001: Pulmonary emphysema (disorder)
+  - [2020-03-13] 49727002: Cough (finding)
+  - [2020-03-13] 84229001: Fatigue (finding)
+  - [2020-03-13] 386661006: Fever (finding)
+  - [2020-03-13] 36955009: Loss of taste (finding)
+  - [2020-03-13] 840544004: Suspected COVID-19
+  - [2020-03-13] 840539006: COVID-19
+
+PRESCRIBED MEDICATIONS (12):
+  - [1983-01-22] Chlorpheniramine Maleate 2 MG/ML Oral Solution (Reason: )
+  - [2000-11-22] Hydrochlorothiazide 12.5 MG (Reason: Hypertension)
+  - [2001-11-28] Hydrochlorothiazide 12.5 MG (Reason: Hypertension)
+  - [2002-12-04] Hydrochlorothiazide 12.5 MG (Reason: Hypertension)
+  - [2003-12-10] Hydrochlorothiazide 12.5 MG (Reason: Hypertension)
+  - [2004-12-15] Hydrochlorothiazide 12.5 MG (Reason: Hypertension)
+  - [2005-12-21] Hydrochlorothiazide 12.5 MG (Reason: Hypertension)
+  - [2006-12-27] Hydrochlorothiazide 12.5 MG (Reason: Hypertension)
+  - [2008-01-02] Hydrochlorothiazide 12.5 MG (Reason: Hypertension)
+  - [2009-01-07] Hydrochlorothiazide 12.5 MG (Reason: Hypertension)
+  - [2010-01-13] Hydrochlorothiazide 12.5 MG (Reason: Hypertension)
+  - [2011-01-19] Hydrochlorothiazide 12.5 MG (Reason: Hypertension)

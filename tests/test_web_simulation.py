@@ -29,8 +29,15 @@ class WebSimulationTests(unittest.TestCase):
 
     def test_compare_all_classical_schemes(self) -> None:
         result = simulate_compare({"plaintext": "Sample report " * 30, "rsa_bits": 2048})
-        self.assertEqual(len(result["results"]), 3)
+        self.assertEqual(len(result["results"]), 4)
         self.assertTrue(all(item["verified"] for item in result["results"]))
+
+    def test_ml_kem_encrypt_decrypt_simulation(self) -> None:
+        text = "Synthetic medical report for ML-KEM-768"
+        enc = simulate_encrypt({"scheme": "ml_kem", "plaintext": text, "ml_kem_variant": "ML-KEM-768"})
+        dec = simulate_decrypt(enc)
+        self.assertEqual(dec["plaintext"], text)
+        self.assertEqual(enc["key_size_bits"], 192)
 
 
 if __name__ == "__main__":
