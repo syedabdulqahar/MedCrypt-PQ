@@ -1,0 +1,22 @@
+{
+  "report_size_bytes": 336,
+  "iterations": 5,
+  "aes_keygen_seconds": 7.999995432328433e-06,
+  "aes_encrypt_seconds": 0.29330150000023425,
+  "aes_decrypt_seconds": 0.0005198799990466796,
+  "aes_key_size_bits": 256,
+  "aes_key_size_bytes": 32,
+  "aes_ciphertext_size_bytes": 364,
+  "rsa_key_size_bits": 2048,
+  "rsa_public_key_pem_bytes": 450,
+  "rsa_private_key_pem_bytes": 1865,
+  "rsa_max_raw_payload_bytes": 190,
+  "rsa_raw_input_bytes": 128,
+  "rsa_raw_encrypt_seconds": 0.000927860000228975,
+  "rsa_raw_decrypt_seconds": 0.024585580002167262,
+  "rsa_raw_ciphertext_size_bytes": 256,
+  "rsa_keygen_seconds": 7.340560600001481,
+  "rsa_encrypt_seconds": 0.0015886400011368095,
+  "rsa_decrypt_seconds": 0.0176532599987695,
+  "rsa_ciphertext_size_bytes": 626
+}

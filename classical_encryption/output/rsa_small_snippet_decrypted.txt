@@ -1,0 +1,4 @@
+SYNTHETIC SAMPLE MEDICAL REPORT
+For cryptography project testing only; contains no real patient information.
+
+Patient ID: SYN

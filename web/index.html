@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cryptography Simulation — Old Lock (RSA + AES)</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #131a2e;
+      --panel-2: #19233d;
+      --border: #273459;
+      --text: #e6ecff;
+      --muted: #93a3c8;
+      --accent: #4f8cff;
+      --accent-2: #22d3ee;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --err: #ef4444;
+      --mono: "Cascadia Code", "Fira Code", Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top right, #162244 0%, var(--bg) 55%);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 24px 20px 48px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 22px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    h1 { margin: 0; font-size: 1.55rem; letter-spacing: -0.02em; }
+    .subtitle { color: var(--muted); font-size: 0.92rem; margin-top: 4px; }
+    .badges { display: flex; gap: 8px; flex-wrap: wrap; }
+    .badge {
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--accent-2);
+    }
+    .badge.soon { color: var(--muted); border-style: dashed; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; }
+    textarea, select {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-family: var(--mono);
+      font-size: 0.86rem;
+    }
+    textarea { min-height: 165px; resize: vertical; }
+    select { font-family: inherit; }
+
+    .row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
+    .col { flex: 1; min-width: 180px; }
+
+    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+    button {
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 9px 15px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.08s;
+    }
+    button:active { transform: translateY(1px); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-success { background: var(--ok); color: #052e16; }
+    .btn-warn { background: transparent; border-color: var(--warn); color: var(--warn); }
+    .btn-ghost { background: var(--panel-2); border-color: var(--border); color: var(--text); }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .metric {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+    }
+    .metric .k { font-size: 0.74rem; color: var(--muted); text-transform: uppercase; }
+    .metric .v { font-size: 1.05rem; font-weight: 700; margin-top: 2px; font-family: var(--mono); }
+
+    .steps {
+      margin: 12px 0 0;
+      padding-left: 18px;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+    .steps li { margin-bottom: 4px; }
+
+    .mono-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      word-break: break-all;
+      max-height: 130px;
+      overflow-y: auto;
+      margin-top: 8px;
+    }
+
+    .status {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      display: none;
+    }
+    .status.ok { display: block; background: rgba(34, 197, 94, 0.14); border: 1px solid var(--ok); color: #86efac; }
+    .status.err { display: block; background: rgba(239, 68, 68, 0.14); border: 1px solid var(--err); color: #fca5a5; }
+    .status.info { display: block; background: rgba(79, 140, 255, 0.14); border: 1px solid var(--accent); color: #bfdbfe; }
+
+    .full-card { margin-top: 18px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 0.88rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    th { color: var(--muted); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; }
+    .bar-wrap { background: var(--bg); border-radius: 4px; height: 8px; width: 120px; overflow: hidden; }
+    .bar { background: linear-gradient(90deg, var(--accent), var(--accent-2)); height: 100%; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Cryptography Simulation Lab</h1>
+        <div class="subtitle">Phase 1: Classical ("Old Lock") Encryption &amp; Decryption Pipeline</div>
+      </div>
+      <div class="badges">
+        <span class="badge">Phase 1 Active: AES-256-GCM &amp; RSA-OAEP</span>
+        <span class="badge soon">Phase 2 Next: ML-KEM + AES</span>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- Left: Input & Controls -->
+      <section class="card">
+        <h2>
+          <span>1. Input Medical Report</span>
+          <span id="inputBytes" style="font-size:0.82rem;color:var(--muted);">0 bytes</span>
+        </h2>
+        <label for="plaintext">Plaintext Data (edit, paste, or load sample)</label>
+        <textarea id="plaintext" placeholder="Enter medical report text..."></textarea>
+
+        <div class="row">
+          <div class="col">
+            <label for="scheme">Encryption Scheme</label>
+            <select id="scheme">
+              <option value="rsa_hybrid">RSA-OAEP + AES-256-GCM (Hybrid / Old Lock)</option>
+              <option value="aes">AES-256-GCM (Symmetric Only)</option>
+              <option value="rsa_raw">Pure RSA-OAEP (Small File &le; 190 B)</option>
+            </select>
+          </div>
+          <div class="col">
+            <label for="rsaBits">RSA Key Size</label>
+            <select id="rsaBits">
+              <option value="2048" selected>2048 bits (Standard)</option>
+              <option value="3072">3072 bits</option>
+              <option value="4096">4096 bits</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn-primary" id="btnEncrypt">Encrypt</button>
+          <button class="btn-success" id="btnDecrypt" disabled>Decrypt &amp; Verify</button>
+          <button class="btn-warn" id="btnTamper" disabled>Tamper 1 Byte</button>
+          <button class="btn-ghost" id="btnLoadSample">Reload Sample Report</button>
+          <button class="btn-ghost" id="btnCompare">Compare All 3</button>
+        </div>
+        <div id="leftStatus" class="status"></div>
+      </section>
+
+      <!-- Right: Live Simulation Output -->
+      <section class="card">
+        <h2>
+          <span>2. Encryption &amp; Decryption Inspector</span>
+          <span id="activeScheme" style="font-size:0.82rem;color:var(--accent-2);">Ready</span>
+        </h2>
+
+        <div class="metrics">
+          <div class="metric"><div class="k">Key Size</div><div class="v" id="mKeySize">—</div></div>
+          <div class="metric"><div class="k">Encrypt Time</div><div class="v" id="mEncTime">—</div></div>
+          <div class="metric"><div class="k">Decrypt Time</div><div class="v" id="mDecTime">—</div></div>
+          <div class="metric"><div class="k">Keygen Time</div><div class="v" id="mKeygenTime">—</div></div>
+          <div class="metric"><div class="k">Ciphertext Size</div><div class="v" id="mCipherSize">—</div></div>
+          <div class="metric"><div class="k">Overhead</div><div class="v" id="mOverhead">—</div></div>
+        </div>
+
+        <label style="margin-top:12px;">Execution Trace</label>
+        <ul class="steps" id="stepList">
+          <li>Click <strong>Encrypt</strong> to run the simulation.</li>
+        </ul>
+
+        <label style="margin-top:12px;">Encrypted Payload (Base64)</label>
+        <div class="mono-box" id="cipherBox">—</div>
+
+        <label style="margin-top:12px;">Decrypted Output</label>
+        <div class="mono-box" id="decryptedBox">—</div>
+        <div id="verifyStatus" class="status"></div>
+      </section>
+    </div>
+
+    <!-- Bottom: Side-by-Side Comparison -->
+    <section class="card full-card">
+      <h2>
+        <span>3. Side-by-Side Classical Comparison</span>
+        <span style="font-size:0.82rem;color:var(--muted);">Click "Compare All 3" above to benchmark on current input</span>
+      </h2>
+      <div id="compareContainer" style="color:var(--muted);font-size:0.9rem;">
+        No comparison run yet.
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const el = (id) => document.getElementById(id);
+    let lastEncrypted = null;
+
+    function updateByteCount() {
+      const bytes = new TextEncoder().encode(el("plaintext").value).length;
+      el("inputBytes").textContent = `${bytes} bytes`;
+    }
+
+    function setStatus(id, type, msg) {
+      const box = el(id);
+      box.className = `status ${type}`;
+      box.textContent = msg;
+      box.style.display = type ? "block" : "none";
+    }
+
+    async function loadSampleReport() {
+      const res = await fetch("/api/sample-report");
+      const data = await res.json();
+      el("plaintext").value = data.plaintext;
+      updateByteCount();
+      setStatus("leftStatus", "info", `Loaded ${data.filename} (${data.bytes} bytes).`);
+    }
+
+    function renderSteps(steps) {
+      const ul = el("stepList");
+      ul.innerHTML = "";
+      steps.forEach((s) => {
+        const li = document.createElement("li");
+        li.textContent = s;
+        ul.appendChild(li);
+      });
+    }
+
+    async function runEncrypt() {
+      setStatus("leftStatus", "", "");
+      setStatus("verifyStatus", "", "");
+      el("decryptedBox").textContent = "—";
+      el("mDecTime").textContent = "—";
+      el("btnEncrypt").disabled = true;
+
+      try {
+        const res = await fetch("/api/encrypt", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            scheme: el("scheme").value,
+            plaintext: el("plaintext").value,
+            rsa_bits: Number(el("rsaBits").value),
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Encryption failed");
+
+        lastEncrypted = data;
+        el("activeScheme").textContent = data.scheme_label;
+        el("mKeySize").textContent = `${data.key_size_bits} bits`;
+        el("mKeygenTime").textContent = `${data.keygen_ms.toFixed(3)} ms`;
+        el("mEncTime").textContent = `${data.encrypt_ms.toFixed(3)} ms`;
+        el("mCipherSize").textContent = `${data.ciphertext_bytes} B`;
+        el("mOverhead").textContent = `+${data.overhead_bytes} B`;
+        el("cipherBox").textContent = data.ciphertext_b64;
+        renderSteps(data.steps);
+
+        el("btnDecrypt").disabled = false;
+        el("btnTamper").disabled = false;
+        setStatus("leftStatus", "ok", "Encrypted successfully. Now click 'Decrypt & Verify' or 'Tamper 1 Byte'.");
+      } catch (err) {
+        setStatus("leftStatus", "err", err.message);
+      } finally {
+        el("btnEncrypt").disabled = false;
+      }
+    }
+
+    function tamperCiphertext() {
+      if (!lastEncrypted) return;
+      const raw = atob(lastEncrypted.ciphertext_b64);
+      const bytes = Uint8Array.from(raw, (c) => c.charCodeAt(0));
+      bytes[bytes.length - 1] ^= 0xff;
+      let bin = "";
+      bytes.forEach((b) => (bin += String.fromCharCode(b)));
+      lastEncrypted.ciphertext_b64 = btoa(bin);
+      el("cipherBox").textContent = lastEncrypted.ciphertext_b64;
+      setStatus("leftStatus", "info", "Flipped 1 byte at the end of ciphertext! Click 'Decrypt & Verify' to test integrity.");
+    }
+
+    async function runDecrypt() {
+      if (!lastEncrypted) return;
+      setStatus("verifyStatus", "", "");
+      try {
+        const res = await fetch("/api/decrypt", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(lastEncrypted),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Decryption failed");
+
+        el("mDecTime").textContent = `${data.decrypt_ms.toFixed(3)} ms`;
+        el("decryptedBox").textContent = data.plaintext;
+        renderSteps([...lastEncrypted.steps, ...data.steps]);
+
+        const matches = data.plaintext === el("plaintext").value;
+        if (matches) {
+          setStatus("verifyStatus", "ok", "VERIFIED MATCH: Decrypted text matches original report byte-for-byte.");
+        } else {
+          setStatus("verifyStatus", "err", "MISMATCH: Decrypted output differs from original input.");
+        }
+      } catch (err) {
+        el("decryptedBox").textContent = "(Decryption aborted)";
+        setStatus("verifyStatus", "err", `INTEGRITY / DECRYPTION ERROR: ${err.message}`);
+      }
+    }
+
+    async function runCompare() {
+      el("btnCompare").disabled = true;
+      el("compareContainer").textContent = "Running benchmark...";
+      try {
+        const res = await fetch("/api/compare", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            plaintext: el("plaintext").value,
+            rsa_bits: Number(el("rsaBits").value),
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Comparison failed");
+
+        const maxEnc = Math.max(...data.results.map((r) => r.encrypt_ms), 0.001);
+        const rows = data.results.map((r) => {
+          const pct = Math.max(4, Math.round((r.encrypt_ms / maxEnc) * 100));
+          return `
+            <tr>
+              <td><strong>${r.name}</strong></td>
+              <td>${r.key_size_bits} bits</td>
+              <td>${r.keygen_ms.toFixed(3)} ms</td>
+              <td>
+                ${r.encrypt_ms.toFixed(3)} ms
+                <div class="bar-wrap"><div class="bar" style="width:${pct}%"></div></div>
+              </td>
+              <td>${r.decrypt_ms.toFixed(3)} ms</td>
+              <td>${r.ciphertext_bytes} B</td>
+              <td>${r.verified ? "OK" : "FAIL"}</td>
+              <td style="color:var(--muted)">${r.note}</td>
+            </tr>
+          `;
+        }).join("");
+
+        el("compareContainer").innerHTML = `
+          <table>
+            <thead>
+              <tr>
+                <th>Scheme</th>
+                <th>Key Size</th>
+                <th>Keygen</th>
+                <th>Encrypt</th>
+                <th>Decrypt</th>
+                <th>Ciphertext</th>
+                <th>Match</th>
+                <th>Notes</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        `;
+      } catch (err) {
+        el("compareContainer").textContent = `Error: ${err.message}`;
+      } finally {
+        el("btnCompare").disabled = false;
+      }
+    }
+
+    el("plaintext").addEventListener("input", updateByteCount);
+    el("btnLoadSample").addEventListener("click", loadSampleReport);
+    el("btnEncrypt").addEventListener("click", runEncrypt);
+    el("btnDecrypt").addEventListener("click", runDecrypt);
+    el("btnTamper").addEventListener("click", tamperCiphertext);
+    el("btnCompare").addEventListener("click", runCompare);
+
+    loadSampleReport();
+  </script>
+</body>
+</html>

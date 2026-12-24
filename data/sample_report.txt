@@ -1,0 +1,12 @@
+SYNTHETIC SAMPLE MEDICAL REPORT
+For cryptography project testing only; contains no real patient information.
+
+Patient ID: SYNTH-001
+Report date: 2026-12-23
+
+Test: Complete blood count
+Hemoglobin: 13.8 g/dL
+White blood cells: 6.2 x10^9/L
+Platelets: 250 x10^9/L
+
+Note: This is fictional sample data and is not for clinical use.
